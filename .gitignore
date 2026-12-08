@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+/worker/node_modules/
+dist/
+data/
+*.log
+*.bak*
+*_backup*/
+*.tar.gz
+*.zip
+*.pem
+*.key
+id_ed25519*
