@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTV Bridge v1.6.0 — Configure Addon</title>
+  <meta name="description" content="Configure your Xtream or M3U IPTV source with full Arabic metadata, stream modes, and smart folder presets for Stremio & Nuvio." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sora: ['Sora', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            caveat: ['Caveat', 'cursive'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ground: '#F5E8C8',
+            black: '#000000',
+            textmain: '#0B0B0B',
+            mutedmain: '#4B5347',
+            accentgreen: '#7FB539',
+            accentgreensoft: '#C9E29A',
+            accentorange: '#F39200',
+            accentyellow: '#F5B800',
+            accentsky: '#6FB8E4',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/theme.css?v=1.6.0" />
+</head>
+<body class="bg-[#F5E8C8] text-[#0B0B0B] antialiased min-h-screen">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 translate-y-[-180%] opacity-0 z-[70] px-5 py-3 bg-[#F5B800] text-[#0B0B0B] text-sm font-extrabold flex items-center gap-2 rounded-lg border-2 border-black shadow-[4px_4px_0px_#000] font-sora">
+    <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+    <span id="toast-text">Copied</span>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 bg-[#F5E8C8] border-b-2 border-black transition-all duration-200" id="nav">
+    <div class="max-w-[1200px] mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] group-hover:bg-[#FFCE85] transition-colors">
+          <img src="/logo.svg" class="w-5 h-5" alt="IPTV Bridge" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-sora font-extrabold text-lg tracking-tight text-black ltr-token">IPTV Bridge</span>
+          <span class="tag tag--green text-[10px] py-0.5 px-2 ltr-token">v1.6.0</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <nav class="nav-segmented">
+          <a href="/" data-i18n="navHome">Home</a>
+          <a href="/docs" data-i18n="navDocs">Docs</a>
+        </nav>
+        <button type="button" id="ui-lang-btn" class="nb-lang-btn js-lang-toggle" title="Switch interface language">عربي</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SETUP SECTION -->
+  <section id="setup" class="relative z-10 px-4 sm:px-8 pt-10 pb-20">
+    <div class="max-w-[720px] mx-auto">
+
+      <!-- HEADER & TITLE -->
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 mb-3">
+          <span class="tag tag--orange text-xs py-1 px-3" data-i18n="cfgBadge">Build your addon</span>
+        </div>
+        <h1 class="display text-4xl sm:text-5xl text-black">
+          <span data-i18n="cfgHeroPre">Three steps to </span><span class="mk"><span data-i18n="cfgHeroHi">play.</span></span>
+        </h1>
+        <p class="text-sm sm:text-base text-[#4B5347] font-sans mt-3 font-medium" data-i18n="cfgHeroSub">Connect your IPTV provider, customize Arabic &amp; catalog options, and install straight into Stremio or Nuvio.</p>
+      </div>
+
+      <!-- STEPPER INDICATOR -->
+      <div class="flex items-center justify-center gap-3 sm:gap-4 mb-10">
+        <div class="flex items-center gap-2.5">
+          <div id="node-1" class="snode on w-11 h-11 rounded-lg grid place-items-center text-base">1</div>
+          <span class="text-xs font-sora font-bold text-black hidden sm:block" data-i18n="step1Label">Provider</span>
+        </div>
+        <span id="line-1" class="w-8 sm:w-16 h-[3px] bg-black"></span>
+        <div class="flex items-center gap-2.5">
+          <div id="node-2" class="snode w-11 h-11 rounded-lg grid place-items-center text-base">2</div>
+          <span class="text-xs font-sora font-bold text-black hidden sm:block" data-i18n="step2Label">Content &amp; Arabic</span>
+        </div>
+        <span id="line-2" class="w-8 sm:w-16 h-[3px] bg-black/20"></span>
+        <div class="flex items-center gap-2.5">
+          <div id="node-3" class="snode w-11 h-11 rounded-lg grid place-items-center text-base">3</div>
+          <span class="text-xs font-sora font-bold text-black hidden sm:block" data-i18n="step3Label">Install</span>
+        </div>
+      </div>
+
+      <!-- MAIN FORM CONTAINER -->
+      <div class="bg-white border-2 border-black rounded-xl p-6 sm:p-9 shadow-[6px_6px_0px_#000]">
+        <form onsubmit="event.preventDefault();" class="font-sans">
+
+          <!-- ==================== STEP 1 ==================== -->
+          <div id="step-1" class="space-y-7">
+            <div class="border-b-2 border-black pb-4">
+              <h3 class="font-sora font-extrabold text-2xl sm:text-3xl text-black" data-i18n="s1Title">Connect your provider</h3>
+              <p class="text-xs sm:text-sm text-[#4B5347] mt-1 font-medium" data-i18n="s1Sub">Choose a connection format, then test it live.</p>
+            </div>
+
+            <!-- Provider Format Selection -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+              <button type="button" onclick="setProviderType('xtream')" id="card-xtream" class="pcard on text-left p-4 sm:p-5 rounded-lg border-2 border-black cursor-pointer">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-9 h-9 rounded-md bg-[#FFCE85] border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+                    <i data-lucide="key-round" class="w-4 h-4 text-black stroke-[2.5]"></i>
+                  </div>
+                  <span id="dot-xtream" class="w-3.5 h-3.5 rounded-full bg-[#7FB539] border-2 border-black"></span>
+                </div>
+                <p class="font-sora font-extrabold text-sm sm:text-base text-black ltr-token">Xtream Codes</p>
+                <p class="text-xs text-[#4B5347] font-medium mt-0.5" data-i18n="xtreamSub">Host · user · pass</p>
+              </button>
+
+              <button type="button" onclick="setProviderType('m3u')" id="card-m3u" class="pcard text-left p-4 sm:p-5 rounded-lg border-2 border-black cursor-pointer">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-9 h-9 rounded-md bg-white border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+                    <i data-lucide="link-2" class="w-4 h-4 text-black stroke-[2.5]"></i>
+                  </div>
+                  <span id="dot-m3u" class="w-3.5 h-3.5 rounded-full bg-white border-2 border-black"></span>
+                </div>
+                <p class="font-sora font-extrabold text-sm sm:text-base text-black" data-i18n="m3uTitle">M3U Playlist</p>
+                <p class="text-xs text-[#4B5347] font-medium mt-0.5" data-i18n="m3uSub">A single URL</p>
+              </button>
+            </div>
+
+            <!-- Optional Addon Name -->
+            <div>
+              <label class="block text-xs font-sora font-bold text-black mb-1.5 uppercase tracking-wide">
+                <span data-i18n="addonNameLabel">Provider / Subscription Name</span>
+                <span class="text-[#4B5347] font-normal text-[11px] normal-case" data-i18n="addonNameHint">(optional — distinguishes your subscription in Stremio)</span>
+              </label>
+              <input type="text" id="addon-name" data-i18n-placeholder="addonNamePh" placeholder="e.g. Spider, Falcon, Shahid, VIP" class="w-full field px-4 py-3.5 text-sm rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] focus:shadow-[4px_4px_0px_#000] focus:bg-[#FFFDEE] transition-all" />
+            </div>
+
+            <!-- Xtream Fields -->
+            <div id="xtream-fields" class="space-y-4">
+              <div>
+                <label class="block text-xs font-sora font-bold text-black mb-1.5 uppercase tracking-wide" data-i18n="hostLabel">Server Host URL</label>
+                <input type="text" id="xtream-host" onblur="sanitizeXtreamInputs()" oninput="sanitizeXtreamInputs()" placeholder="http://your-provider.com:8080" class="w-full field ltr-field px-4 py-3.5 text-sm rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] focus:shadow-[4px_4px_0px_#000] focus:bg-[#FFFDEE] transition-all" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-sora font-bold text-black mb-1.5 uppercase tracking-wide" data-i18n="userLabel">Username</label>
+                  <input type="text" id="xtream-user" placeholder="username" class="w-full field ltr-field px-4 py-3.5 text-sm rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] focus:shadow-[4px_4px_0px_#000] focus:bg-[#FFFDEE] transition-all" />
+                </div>
+                <div>
+                  <label class="block text-xs font-sora font-bold text-black mb-1.5 uppercase tracking-wide" data-i18n="passLabel">Password</label>
+                  <div class="relative" dir="ltr">
+                    <input type="password" id="xtream-pass" placeholder="••••••••" class="w-full field ltr-field px-4 py-3.5 pr-11 text-sm rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] focus:shadow-[4px_4px_0px_#000] focus:bg-[#FFFDEE] transition-all" />
+                    <button type="button" id="btn-toggle-pass" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-black/60 hover:text-black p-1 transition-colors focus:outline-none" title="Show/Hide password">
+                      <i data-lucide="eye" class="w-4 h-4 stroke-[2.5]"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- M3U Fields -->
+            <div id="m3u-fields" class="space-y-4 hidden">
+              <div>
+                <label class="block text-xs font-sora font-bold text-black mb-1.5 uppercase tracking-wide" data-i18n="m3uLabel">Playlist URL</label>
+                <input type="url" id="m3u-url" placeholder="https://provider.com/get.php?...type=m3u_plus" class="w-full field ltr-field px-4 py-3.5 text-sm rounded-lg border-2 border-black shadow-[3px_3px_0px_#000] focus:shadow-[4px_4px_0px_#000] focus:bg-[#FFFDEE] transition-all" />
+              </div>
+            </div>
+
+            <!-- Status Box -->
+            <div id="status-box" class="hidden rounded-lg border-2 border-black p-4 text-sm items-start gap-3 shadow-[3px_3px_0px_#000]"></div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <button type="button" onclick="testConnection()" id="btn-test" class="ghost py-3.5 px-5 rounded-lg text-sm flex items-center justify-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4 text-[#F39200] stroke-[2.5]"></i>
+                <span data-i18n="btnTest">Test connection</span>
+              </button>
+              <button type="button" onclick="connectAndContinue()" id="btn-connect" class="btn btn-green py-3.5 px-5 rounded-lg text-sm flex items-center justify-center gap-2">
+                <span data-i18n="btnConnect">Connect &amp; Continue</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5] rtl-flip"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 2 ==================== -->
+          <div id="step-2" class="space-y-7 hidden">
+            <div class="border-b-2 border-black pb-4">
+              <h3 class="font-sora font-extrabold text-2xl sm:text-3xl text-black" data-i18n="s2Title">Customize Content &amp; Arabic Options</h3>
+              <p class="text-xs sm:text-sm text-[#4B5347] mt-1 font-medium" data-i18n="s2Sub">Configure Arabic metadata, stream priority, TMDB keys, and home catalogs.</p>
+            </div>
+
+            <!-- ★ NEW: DEDICATED ARABIC SMART OPTIONS CARD ★ -->
+            <div class="rounded-xl border-2 border-black bg-[#FAF7EE] p-4 sm:p-5 shadow-[4px_4px_0px_#000] space-y-4">
+              <div class="flex items-center justify-between gap-2 flex-wrap border-b-2 border-black pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="tag tag--green text-[10.5px] py-0.5 px-2.5" data-i18n="arBoxBadge">ARABIC SMART OPTIONS</span>
+                  <h4 class="font-sora font-extrabold text-sm sm:text-base text-black" data-i18n="arBoxTitle">Arabic Language &amp; Content Preferences</h4>
+                </div>
+                <button type="button" onclick="applyFullArabicSetup()" class="btn btn-yellow py-1.5 px-3 text-xs rounded-md shadow-[2px_2px_0px_#000]" data-i18n="arPresetFullBtn">
+                  ⚡ 1-Click Full Arabic Setup
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Option 1: Metadata Language -->
+                <div>
+                  <label for="meta-lang" class="block text-xs font-sora font-bold text-black mb-1.5" data-i18n="metaLangLabel">Movies &amp; Series Metadata Language (TMDB)</label>
+                  <select id="meta-lang" class="w-full field px-3.5 py-2.5 text-xs sm:text-sm">
+                    <option value="en" data-i18n="metaLangEn">🇬🇧 English — Original titles, plot &amp; genres</option>
+                    <option value="ar" data-i18n="metaLangAr">🇸🇦 العربية — Arabic titles, plot summaries &amp; genres</option>
+                  </select>
+                </div>
+
+                <!-- Option 2: Arabic Stream Mode -->
+                <div>
+                  <label for="arabic-mode" class="block text-xs font-sora font-bold text-black mb-1.5" data-i18n="arModeLabel">Arabic Stream Priority &amp; Filtering</label>
+                  <select id="arabic-mode" class="w-full field px-3.5 py-2.5 text-xs sm:text-sm">
+                    <option value="all_ar_top" data-i18n="arModeAllTop">⭐ All languages (Arabic prioritized first)</option>
+                    <option value="ar_only" data-i18n="arModeOnly">🇸🇦 Arabic content only (Subbed + Dubbed + Native)</option>
+                    <option value="dub_only" data-i18n="arModeDub">🎙️ Arabic Dubbed &amp; Native only (Great for Kids/Anime)</option>
+                    <option value="sub_only" data-i18n="arModeSub">📝 Arabic Subtitled only</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Option 3: Localize Stremio Catalog Names & Badges -->
+              <label class="pcard p-3.5 rounded-lg flex items-center justify-between gap-3 border-2 border-black bg-white cursor-pointer">
+                <div>
+                  <span class="text-xs sm:text-sm font-sora font-bold text-black block" data-i18n="arCatsTitle">Localize Stremio Catalogs &amp; Stream Badges into Arabic</span>
+                  <span class="text-[11.5px] text-[#4B5347] font-medium block mt-0.5" data-i18n="arCatsSub">Renames home catalogs to (البث المباشر · الأفلام · المسلسلات) and displays Arabic audio/dub badges.</span>
+                </div>
+                <input type="checkbox" id="arabic-catalogs" class="w-5 h-5 accent-[#7FB539] cursor-pointer shrink-0" />
+              </label>
+            </div>
+
+            <!-- TMDB & MDBList API Keys -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-sora font-bold text-black uppercase tracking-wide">
+                    <span data-i18n="tmdbLabel">TMDB API Key</span> <span class="text-[#4B5347] font-normal normal-case" data-i18n="tmdbHint">· optional</span>
+                  </label>
+                  <span id="tmdb-key-status" class="text-xs"></span>
+                </div>
+                <div class="flex gap-2">
+                  <div class="relative flex-1" dir="ltr">
+                    <input type="text" id="tmdb-key" oninput="resetKeyStatus('tmdb')" placeholder="TMDB v3 key" class="w-full field ltr-field px-3.5 py-2.5 pr-16 text-xs rounded-lg border-2 border-black shadow-[3px_3px_0px_#000]" />
+                    <a href="https://www.themoviedb.org/settings/api" target="_blank" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-sora font-bold text-[#F39200] underline" data-i18n="getKeyLink">Get key</a>
+                  </div>
+                  <button type="button" onclick="verifyKey('tmdb')" id="btn-verify-tmdb" class="btn btn--white px-3 py-2 text-xs rounded-lg whitespace-nowrap" data-i18n="btnCheck">Check</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-sora font-bold text-black uppercase tracking-wide">
+                    <span data-i18n="mdblistLabel">MDBList API Key</span> <span class="text-[#4B5347] font-normal normal-case" data-i18n="mdblistHint">· optional</span>
+                  </label>
+                  <span id="mdblist-key-status" class="text-xs"></span>
+                </div>
+                <div class="flex gap-2">
+                  <div class="relative flex-1" dir="ltr">
+                    <input type="text" id="mdblist-key" oninput="resetKeyStatus('mdblist')" placeholder="MDBList key" class="w-full field ltr-field px-3.5 py-2.5 pr-16 text-xs rounded-lg border-2 border-black shadow-[3px_3px_0px_#000]" />
+                    <a href="https://mdblist.com/preferences" target="_blank" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-sora font-bold text-[#F39200] underline" data-i18n="getKeyLink">Get key</a>
+                  </div>
+                  <button type="button" onclick="verifyKey('mdblist')" id="btn-verify-mdblist" class="btn btn--white px-3 py-2 text-xs rounded-lg whitespace-nowrap" data-i18n="btnCheck">Check</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Separate Catalogs Toggle -->
+            <label class="pcard p-4 rounded-lg flex items-center justify-between gap-3 border-2 border-black bg-[#FFFDF0] cursor-pointer">
+              <div>
+                <span class="text-xs sm:text-sm font-sora font-bold text-black block" data-i18n="splitCatsTitle">Separate Provider Folder Catalogs</span>
+                <span class="text-[11.5px] text-[#4B5347] font-medium block mt-0.5" data-i18n="splitCatsSub">Show selected folders as individual rows on Stremio/Nuvio home (keep 10–20 max for best speed).</span>
+              </div>
+              <input type="checkbox" id="split-catalogs" class="w-5 h-5 accent-[#7FB539] cursor-pointer shrink-0" />
+            </label>
+
+            <!-- Media Types -->
+            <div>
+              <label class="block text-xs font-sora font-bold text-black mb-2 uppercase tracking-wide" data-i18n="mediaTypesLabel">Media Types</label>
+              <div class="grid grid-cols-3 gap-3">
+                <label class="pcard flex flex-col gap-2 p-3 sm:p-4 rounded-lg cursor-pointer border-2 border-black bg-white">
+                  <div class="flex items-center justify-between">
+                    <i data-lucide="tv-minimal" class="w-5 h-5 text-[#F39200] stroke-[2.5]"></i>
+                    <input type="checkbox" id="inc-live" checked onchange="onMediaTypeChange()" class="w-4 h-4 accent-[#7FB539]" />
+                  </div>
+                  <span class="text-xs font-sora font-bold text-black" data-i18n="mtLive">Live TV</span>
+                </label>
+                <label class="pcard flex flex-col gap-2 p-3 sm:p-4 rounded-lg cursor-pointer border-2 border-black bg-white">
+                  <div class="flex items-center justify-between">
+                    <i data-lucide="film" class="w-5 h-5 text-[#7FB539] stroke-[2.5]"></i>
+                    <input type="checkbox" id="inc-movies" checked onchange="onMediaTypeChange()" class="w-4 h-4 accent-[#7FB539]" />
+                  </div>
+                  <span class="text-xs font-sora font-bold text-black" data-i18n="mtMovies">Movies</span>
+                </label>
+                <label class="pcard flex flex-col gap-2 p-3 sm:p-4 rounded-lg cursor-pointer border-2 border-black bg-white">
+                  <div class="flex items-center justify-between">
+                    <i data-lucide="monitor-play" class="w-5 h-5 text-[#6FB8E4] stroke-[2.5]"></i>
+                    <input type="checkbox" id="inc-series" checked onchange="onMediaTypeChange()" class="w-4 h-4 accent-[#7FB539]" />
+                  </div>
+                  <span class="text-xs font-sora font-bold text-black" data-i18n="mtSeries">Series</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Preferred Languages Filter (Optional) -->
+            <div>
+              <label class="block text-xs font-sora font-bold text-black mb-1 uppercase tracking-wide">
+                <span data-i18n="prefLangLabel">Manual Language Tier Filter</span>
+                <span class="text-[#7B8376] normal-case font-medium" data-i18n="prefLangHint">(Optional — leave unchecked when using Arabic Mode above)</span>
+              </label>
+              <p class="text-[11.5px] text-[#4B5347] mb-2" data-i18n="prefLangSub">Pick specific language tiers to allow in movie/series stream results.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="arabic" />
+                  <span data-i18n="langAr">🇸🇦 Arabic / Multi-Sub</span>
+                </label>
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="english" />
+                  <span data-i18n="langEn">🇬🇧 English</span>
+                </label>
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="french" />
+                  <span data-i18n="langFr">🇫🇷 French</span>
+                </label>
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="german" />
+                  <span data-i18n="langDe">🇩🇪 German</span>
+                </label>
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="spanish" />
+                  <span data-i18n="langEs">🇪🇸 Spanish</span>
+                </label>
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="italian" />
+                  <span data-i18n="langIt">🇮🇹 Italian</span>
+                </label>
+                <label class="pcard flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border-2 border-black bg-white text-xs font-bold col-span-2">
+                  <input type="checkbox" class="lang-cb w-4 h-4 accent-[#7FB539]" value="other_european,other" />
+                  <span data-i18n="langOther">🌐 Other / Turkish / EU</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Categories and Catalogs Container -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+                <label class="text-xs font-sora font-bold text-black uppercase tracking-wide">
+                  <span data-i18n="catsHeader">Home Screen Catalogs &amp; Folders</span>
+                  <span id="cat-count" class="text-[#4B5347] font-normal normal-case"></span>
+                </label>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <div class="inline-flex border-2 border-black rounded-md overflow-hidden bg-white shadow-[1px_1px_0px_#000]" id="cat-tabs">
+                    <button type="button" onclick="setCatTab('all')" id="tab-cat-all" class="cat-tab px-2.5 py-1 text-xs font-sora font-extrabold bg-[#F5B800] text-black" data-i18n="tabAll">All</button>
+                    <button type="button" onclick="setCatTab('movie')" id="tab-cat-movie" class="cat-tab px-2.5 py-1 text-xs font-sora font-extrabold bg-white text-black hover:bg-[#FFFDF0]" data-i18n="tabMovie">🎬 Movies</button>
+                    <button type="button" onclick="setCatTab('series')" id="tab-cat-series" class="cat-tab px-2.5 py-1 text-xs font-sora font-extrabold bg-white text-black hover:bg-[#FFFDF0]" data-i18n="tabSeries">📺 Series</button>
+                    <button type="button" onclick="setCatTab('live')" id="tab-cat-live" class="cat-tab px-2.5 py-1 text-xs font-sora font-extrabold bg-white text-black hover:bg-[#FFFDF0]" data-i18n="tabLive">⚡ Live</button>
+                  </div>
+                  <input id="cat-search" oninput="filterCatPills()" data-i18n-placeholder="filterPh" placeholder="Filter…" class="field px-2.5 py-1 text-xs w-32 rounded-md border-2 border-black shadow-[2px_2px_0px_#000] focus:bg-[#FFFDEE]" />
+                </div>
+              </div>
+
+              <!-- Smart Arabic Quick-Preset Bar -->
+              <div class="flex items-center gap-1.5 flex-wrap mb-3">
+                <button type="button" onclick="presetCats('arabic')" class="tag tag--green text-[11px] py-1 px-2.5 cursor-pointer" data-i18n="presetArAll">🇸🇦 All Arabic</button>
+                <button type="button" onclick="presetCats('arabic_vod')" class="tag tag--sky text-[11px] py-1 px-2.5 cursor-pointer" data-i18n="presetArVod">🎬 Arabic VOD &amp; Shahid</button>
+                <button type="button" onclick="presetCats('arabic_sports')" class="tag tag--white text-[11px] py-1 px-2.5 cursor-pointer" data-i18n="presetArSport">⚽ Arabic Sports</button>
+                <button type="button" onclick="presetCats('arabic_kids')" class="tag tag--white text-[11px] py-1 px-2.5 cursor-pointer" data-i18n="presetArKids">🧒 Kids &amp; Dubbed</button>
+                <button type="button" onclick="toggleAllCats(true)" class="tag tag--orange text-[11px] py-1 px-2.5 cursor-pointer" data-i18n="presetAll">🌐 All</button>
+                <button type="button" onclick="toggleAllCats(false)" class="tag tag--red bg-[#FFCAC6] hover:bg-[#FFB4AE] text-[11px] py-1 px-2.5 cursor-pointer" data-i18n="presetNone">✕ None</button>
+              </div>
+
+              <!-- Categories Pill Box -->
+              <div id="cat-container" class="max-h-64 overflow-y-auto scroll-slim p-3.5 rounded-lg bg-[#FAF7EE] border-2 border-black shadow-inner flex flex-wrap gap-2">
+                <p class="text-xs text-[#4B5347] font-medium p-2" data-i18n="catEmptyHint">Test your connection in Step 1 to load provider folders.</p>
+              </div>
+
+              <div class="mt-2.5 p-3 bg-[#FFFCE8] border-2 border-black rounded-lg text-xs text-[#0B0B0B] font-medium leading-relaxed shadow-[2px_2px_0px_#000]" data-i18n="catInfoBox">
+                💡 Selected folders control what appears on your Stremio Home Screen (Catalogs). Global search &amp; stream matching automatically searches your entire subscription with Arabic prioritized first.
+              </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center pt-3 border-t-2 border-black">
+              <button type="button" onclick="goStep(1)" class="ghost px-5 py-3 rounded-lg text-sm flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4 stroke-[2.5] rtl-flip"></i>
+                <span data-i18n="btnBack">Back</span>
+              </button>
+              <button type="button" onclick="generateLink(); goStep(3)" class="btn btn-green px-6 py-3 rounded-lg text-sm flex items-center gap-2">
+                <span data-i18n="btnGenerate">Generate Addon</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5] rtl-flip"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 3 ==================== -->
+          <div id="step-3" class="space-y-7 hidden">
+            <div class="text-center py-2">
+              <div class="inline-grid place-items-center w-16 h-16 rounded-xl bg-[#C9E29A] border-2 border-black text-black shadow-[4px_4px_0px_#000] mb-4">
+                <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+              </div>
+              <h3 class="display text-3xl sm:text-4xl text-black">
+                <span data-i18n="s3TitlePre">Ready to </span><span class="mk"><span data-i18n="s3TitleHi">roll.</span></span>
+              </h3>
+              <p class="text-sm text-[#4B5347] font-medium mt-1" data-i18n="s3Sub">Install in one click, or copy the manifest URL into Stremio, Nuvio, or WuPlay.</p>
+            </div>
+
+            <!-- Install and Copy Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <a id="stremio-btn" href="#" class="btn btn-green p-4 rounded-lg font-sora font-extrabold flex items-center justify-center gap-2.5 text-base shadow-[5px_5px_0px_#000]">
+                <i data-lucide="tv" class="w-5 h-5 stroke-[2.5]"></i>
+                <span data-i18n="btnInstallStremio">Install to Stremio</span>
+              </a>
+              <button type="button" onclick="copyManifest()" class="btn btn-yellow p-4 rounded-lg font-sora font-extrabold flex items-center justify-center gap-2.5 text-base shadow-[5px_5px_0px_#000]">
+                <i data-lucide="copy" class="w-5 h-5 stroke-[2.5]"></i>
+                <span data-i18n="btnCopyManifest">Copy Manifest URL</span>
+              </button>
+            </div>
+
+            <!-- Manifest URL Display -->
+            <div>
+              <label class="block text-xs font-sora font-bold text-black mb-1.5 uppercase tracking-wide" data-i18n="manifestLabel">Personal Manifest URL</label>
+              <div class="flex gap-2" dir="ltr">
+                <input type="text" id="manifest-url" readonly class="flex-1 field ltr-field px-4 py-3.5 text-xs font-mono font-bold text-black bg-[#FFFDF0] rounded-lg border-2 border-black shadow-[3px_3px_0px_#000]" />
+                <button type="button" onclick="copyManifest()" class="ghost px-4 rounded-lg shadow-[2px_2px_0px_#000]" title="Copy">
+                  <i data-lucide="clipboard" class="w-4 h-4 stroke-[2.5]"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Info Notice -->
+            <div class="border-2 border-black rounded-lg p-4 bg-[#DDEBF6] flex gap-3 text-xs text-black font-medium items-start shadow-[3px_3px_0px_#000]">
+              <i data-lucide="info" class="w-5 h-5 text-[#6FB8E4] stroke-[3] shrink-0 mt-0.5"></i>
+              <p data-i18n="s3Notice">In Nuvio, WuPlay, or Stremio Web, paste this Manifest URL into the add-addon field. Your credentials and Arabic preferences are compressed inside the link and never stored on a database.</p>
+            </div>
+
+            <!-- Back Button -->
+            <div class="flex justify-start pt-3 border-t-2 border-black">
+              <button type="button" onclick="goStep(2)" class="ghost px-5 py-3 rounded-lg text-sm flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4 stroke-[2.5] rtl-flip"></i>
+                <span data-i18n="btnEditSettings">Edit settings</span>
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script src="/theme.js?v=1.6.0"></script>
+  <script>
+    let providerType = 'xtream', categories = [], tested = false;
+    const t = (k) => (window.IPTVBridgeLang ? window.IPTVBridgeLang.t(k) : k);
+
+    function goStep(n) {
+      [1, 2, 3].forEach(i => document.getElementById('step-' + i).classList.toggle('hidden', i !== n));
+      for (let i = 1; i <= 3; i++) {
+        const node = document.getElementById('node-' + i);
+        node.classList.remove('on', 'done');
+        if (i < n) node.classList.add('done');
+        if (i === n) node.classList.add('on');
+      }
+      document.getElementById('line-1').style.background = n >= 2 ? '#000000' : 'rgba(0,0,0,0.2)';
+      document.getElementById('line-2').style.background = n >= 3 ? '#000000' : 'rgba(0,0,0,0.2)';
+      if (n === 3) generateLink();
+      if (window.gsap) gsap.fromTo('#step-' + n, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setProviderType(type) {
+      providerType = type;
+      const xt = type === 'xtream';
+      document.getElementById('card-xtream').classList.toggle('on', xt);
+      document.getElementById('card-m3u').classList.toggle('on', !xt);
+      const dotXtream = document.getElementById('dot-xtream');
+      const dotM3u = document.getElementById('dot-m3u');
+      if (dotXtream) dotXtream.className = xt ? 'w-3.5 h-3.5 rounded-full bg-[#7FB539] border-2 border-black' : 'w-3.5 h-3.5 rounded-full bg-white border-2 border-black';
+      if (dotM3u) dotM3u.className = !xt ? 'w-3.5 h-3.5 rounded-full bg-[#7FB539] border-2 border-black' : 'w-3.5 h-3.5 rounded-full bg-white border-2 border-black';
+      document.getElementById('xtream-fields').classList.toggle('hidden', !xt);
+      document.getElementById('m3u-fields').classList.toggle('hidden', xt);
+      lucide.createIcons();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').innerText = msg;
+      el.style.transform = 'translate(-50%, 0)';
+      el.style.opacity = '1';
+      setTimeout(() => {
+        el.style.transform = 'translate(-50%, -180%)';
+        el.style.opacity = '0';
+      }, 2400);
+    }
+
+    function togglePasswordVisibility() {
+      const pass = document.getElementById('xtream-pass');
+      const btn = document.getElementById('btn-toggle-pass');
+      if (!pass || !btn) return;
+      const isPass = pass.type === 'password';
+      pass.type = isPass ? 'text' : 'password';
+      btn.innerHTML = isPass ? '<i data-lucide="eye-off" class="w-4 h-4 stroke-[2.5]"></i>' : '<i data-lucide="eye" class="w-4 h-4 stroke-[2.5]"></i>';
+      lucide.createIcons();
+    }
+
+    function sanitizeXtreamInputs() {
+      let host = (val('xtream-host') || '').trim();
+      let user = (val('xtream-user') || '').trim();
+      let pass = (val('xtream-pass') || '').trim();
+      if (host) {
+        let clean = host;
+        if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+          clean = 'http://' + clean;
+        }
+        try {
+          const u = new URL(clean);
+          if (!user && u.searchParams.get('username')) {
+            user = u.searchParams.get('username');
+            const userEl = document.getElementById('xtream-user');
+            if (userEl) userEl.value = user;
+          }
+          if (!pass && u.searchParams.get('password')) {
+            pass = u.searchParams.get('password');
+            const passEl = document.getElementById('xtream-pass');
+            if (passEl) passEl.value = pass;
+          }
+          const cleanOrigin = u.protocol + '//' + u.host;
+          const hostEl = document.getElementById('xtream-host');
+          if (hostEl && (u.pathname.length > 1 || u.search.length > 0)) {
+            hostEl.value = cleanOrigin;
+          }
+          host = cleanOrigin;
+        } catch (e) {}
+      }
+      return { host, user, pass };
+    }
+
+    function hasCredentials() {
+      const s = sanitizeXtreamInputs();
+      if (providerType === 'xtream') return !!((s.host || val('xtream-host')) && (s.user || val('xtream-user')) && (s.pass || val('xtream-pass')));
+      return !!val('m3u-url');
+    }
+
+    async function testConnection() {
+      if (!hasCredentials()) {
+        showStatus(false, t('msgMissingTitle'), providerType === 'xtream' ? t('msgMissingXtream') : t('msgMissingM3u'));
+        return false;
+      }
+      const btn = document.getElementById('btn-test');
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> ' + esc(t('msgTesting'));
+      lucide.createIcons();
+      const s = sanitizeXtreamInputs();
+      const payload = {
+        type: providerType,
+        host: s.host || val('xtream-host').trim(),
+        username: s.user || val('xtream-user').trim(),
+        password: s.pass || val('xtream-pass').trim(),
+        m3uUrl: val('m3u-url').trim(),
+        tmdbApiKey: val('tmdb-key').trim()
+      };
+      try {
+        const res = await fetch('/api/test-connection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          tested = true;
+          categories = data.categories || [];
+          renderCats();
+          showStatus(true, t('msgConnected'), data.message);
+          return true;
+        }
+        showStatus(false, t('msgConnFailed'), data.error || '');
+        return false;
+      } catch (e) {
+        showStatus(false, t('msgConnFailed'), e.message, 'wifi-off');
+        return false;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+        lucide.createIcons();
+      }
+    }
+
+    async function connectAndContinue() {
+      const btn = document.getElementById('btn-connect');
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> ' + esc(t('msgConnecting'));
+      lucide.createIcons();
+      let ok = tested;
+      if (!ok) ok = await testConnection();
+      btn.disabled = false;
+      btn.innerHTML = original;
+      lucide.createIcons();
+      if (ok) goStep(2);
+    }
+
+    function showStatus(success, title, msg, icon) {
+      const box = document.getElementById('status-box');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      if (success) {
+        box.className = 'rounded-lg border-2 border-black bg-[#EAF7D5] text-black p-4 text-sm flex items-start gap-3 shadow-[3px_3px_0px_#000]';
+        box.innerHTML = '<div class="w-7 h-7 rounded-full bg-[#7FB539] border-2 border-black flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-4 h-4 text-black stroke-[3]"></i></div><div><p class="font-sora font-extrabold text-sm mb-0.5">' + esc(title) + '</p><p class="text-xs text-[#4B5347] font-medium">' + esc(msg) + '</p></div>';
+      } else {
+        box.className = 'rounded-lg border-2 border-black bg-[#FFEBEB] text-black p-4 text-sm flex items-start gap-3 shadow-[3px_3px_0px_#000]';
+        box.innerHTML = '<div class="w-7 h-7 rounded-full bg-[#FF8080] border-2 border-black flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="' + (icon || 'alert-triangle') + '" class="w-4 h-4 text-black stroke-[3]"></i></div><div><p class="font-sora font-extrabold text-sm mb-0.5 text-red-900">' + esc(title) + '</p><p class="text-xs text-red-800 font-medium">' + esc(msg) + '</p></div>';
+      }
+      lucide.createIcons();
+    }
+
+    let activeCatTab = 'all';
+
+    function setCatTab(tab) {
+      activeCatTab = tab;
+      document.querySelectorAll('.cat-tab').forEach(b => {
+        b.className = 'cat-tab px-2.5 py-1 text-xs font-sora font-extrabold bg-white text-black hover:bg-[#FFFDF0]';
+      });
+      const activeBtn = document.getElementById('tab-cat-' + tab);
+      if (activeBtn) {
+        activeBtn.className = 'cat-tab px-2.5 py-1 text-xs font-sora font-extrabold bg-[#F5B800] text-black';
+      }
+      filterCatPills();
+    }
+
+    function onMediaTypeChange() {
+      const incLive = document.getElementById('inc-live').checked;
+      const incMovies = document.getElementById('inc-movies').checked;
+      const incSeries = document.getElementById('inc-series').checked;
+      document.querySelectorAll('#cat-container .pill').forEach(p => {
+        const type = p.getAttribute('data-type') || 'live';
+        const cb = p.querySelector('.cat-cb');
+        if (!cb) return;
+        if ((type === 'live' && !incLive) || (type === 'movie' && !incMovies) || (type === 'series' && !incSeries)) {
+          if (cb.checked) { cb.checked = false; syncPill(cb); }
+        }
+      });
+      if ((activeCatTab === 'live' && !incLive) || (activeCatTab === 'movie' && !incMovies) || (activeCatTab === 'series' && !incSeries)) {
+        setCatTab('all');
+      }
+      filterCatPills();
+    }
+
+    let savedCategories = null;
+    function renderCats() {
+      const c = document.getElementById('cat-container');
+      if (!categories.length) {
+        c.innerHTML = '<p class="text-xs text-[#4B5347] font-medium p-2">No categories found.</p>';
+        return;
+      }
+      c.innerHTML = categories.map(cat => {
+        const tType = cat.type || 'live';
+        const isChecked = savedCategories ? savedCategories.has(String(cat.id)) : true;
+        const pillClass = isChecked ? 'pill on' : 'pill';
+        return '<label class="' + pillClass + ' inline-flex items-center gap-2 px-3 py-1.5 rounded cursor-pointer" data-name="' + esc((cat.name || '').toLowerCase()) + '" data-type="' + esc(tType) + '"><input type="checkbox" value="' + esc(cat.id) + '" ' + (isChecked ? 'checked' : '') + ' class="cat-cb w-3.5 h-3.5 accent-[#7FB539]" onchange="syncPill(this)"><span class="text-xs font-semibold text-black">' + esc(cat.name) + '</span></label>';
+      }).join('');
+      filterCatPills();
+      updateCatCount();
+      lucide.createIcons();
+    }
+
+    function syncPill(cb) {
+      cb.closest('.pill').classList.toggle('on', cb.checked);
+      updateCatCount();
+    }
+
+    // Smart Arabic folder regexes
+    const AR_ALL_RE = /(?:[\u0600-\u06ff]|(?:^|[^a-z0-9])(?:ar|ara|arab|arabic|arabe|shahid|osn|mbc\d*|rotana|watchit|watch\s*it|tod|bein|ssc|alkass|ad\s*sport\w*|ontime|khaliji|gulf|egypt\w*|syria\w*|leban\w*|morocc\w*|maghreb|tunis\w*|alger\w*|iraq\w*|jordan\w*|kuwait\w*|qatar\w*|saudi\w*|ksa|uae|ramadan|islamic|quran|spacetoon|majid)(?:[^a-z0-9]|$))/i;
+    const AR_SPORT_RE = /(?:رياض|كور[ةه]|بين\s*سبورت|الكاس|أبوظبي\s*الرياض|ثماني[ةه]|(?:^|[^a-z0-9])(?:bein|ssc|alkass|ad\s*sport\w*|abu\s*dhabi\s*sport\w*|dubai\s*sport\w*|ontime|on\s*time|arryadia|sharjah\s*sport\w*|kuwait\s*sport\w*|oman\s*sport\w*|iraq\s*sport\w*)(?:[^a-z0-9]|$))/i;
+    const AR_KIDS_RE = /(?:أطفال|اطفال|كرتون|أنمي|انمي|مدبلج|سبيستون|ماجد|طيور\s*الجن|براعم|جيم|(?:^|[^a-z0-9])(?:spacetoon|mbc\s*3|majid|kids\s*ar|ar\s*kids|arabic\s*kids|arabic\s*cartoon\w*|arabic\s*anime)(?:[^a-z0-9]|$))/i;
+
+    function presetCats(mode) {
+      document.querySelectorAll('.cat-cb').forEach(cb => {
+        const pill = cb.closest('.pill');
+        if (!pill) return;
+        const name = pill.getAttribute('data-name') || '';
+        const cType = pill.getAttribute('data-type') || 'live';
+        let match = false;
+        if (mode === 'arabic') {
+          match = AR_ALL_RE.test(name);
+        } else if (mode === 'arabic_vod') {
+          match = (cType === 'movie' || cType === 'series') && AR_ALL_RE.test(name);
+        } else if (mode === 'arabic_sports') {
+          match = AR_SPORT_RE.test(name);
+        } else if (mode === 'arabic_kids') {
+          match = AR_KIDS_RE.test(name);
+        }
+        cb.checked = match;
+        syncPill(cb);
+      });
+    }
+
+    function applyFullArabicSetup() {
+      document.getElementById('meta-lang').value = 'ar';
+      document.getElementById('arabic-mode').value = 'all_ar_top';
+      document.getElementById('arabic-catalogs').checked = true;
+      if (categories.length > 0) {
+        presetCats('arabic');
+      }
+      toast(t('msgArPresetApplied'));
+    }
+
+    function toggleAllCats(on) {
+      document.querySelectorAll('#cat-container .pill').forEach(p => {
+        if (p.style.display !== 'none') {
+          const cb = p.querySelector('.cat-cb');
+          if (cb) { cb.checked = on; syncPill(cb); }
+        }
+      });
+    }
+
+    function filterCatPills() {
+      const q = (val('cat-search') || '').toLowerCase();
+      const incLive = document.getElementById('inc-live')?.checked ?? true;
+      const incMovies = document.getElementById('inc-movies')?.checked ?? true;
+      const incSeries = document.getElementById('inc-series')?.checked ?? true;
+      document.querySelectorAll('#cat-container .pill').forEach(p => {
+        const name = p.getAttribute('data-name') || '';
+        const type = p.getAttribute('data-type') || 'live';
+        const typeAllowed = (type === 'live' && incLive) || (type === 'movie' && incMovies) || (type === 'series' && incSeries);
+        const tabAllowed = (activeCatTab === 'all') || (type === activeCatTab);
+        const searchAllowed = !q || name.includes(q);
+        p.style.display = (typeAllowed && tabAllowed && searchAllowed) ? '' : 'none';
+      });
+      updateCatCount();
+    }
+
+    function updateCatCount() {
+      const total = document.querySelectorAll('.cat-cb').length;
+      const on = document.querySelectorAll('.cat-cb:checked').length;
+      const el = document.getElementById('cat-count');
+      if (el) el.innerText = total ? ' · ' + on + '/' + total + ' ' + t('msgSelected') : '';
+    }
+
+    window.addEventListener('iptvlangchange', () => updateCatCount());
+
+    async function verifyKey(service) {
+      const inputId = service === 'tmdb' ? 'tmdb-key' : 'mdblist-key';
+      const statusId = service === 'tmdb' ? 'tmdb-key-status' : 'mdblist-key-status';
+      const btnId = service === 'tmdb' ? 'btn-verify-tmdb' : 'btn-verify-mdblist';
+      const key = val(inputId).trim();
+      const statusEl = document.getElementById(statusId);
+      const btn = document.getElementById(btnId);
+      if (!key) {
+        if (statusEl) { statusEl.className = 'text-xs font-bold text-red-600'; statusEl.innerText = 'Empty'; }
+        return;
+      }
+      const origText = btn ? btn.innerText : '';
+      if (btn) { btn.disabled = true; btn.innerText = '…'; }
+      try {
+        const res = await fetch('/api/verify-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service, key })
+        });
+        const data = await res.json();
+        if (statusEl) {
+          statusEl.className = data.valid ? 'text-xs font-bold text-green-700' : 'text-xs font-bold text-red-600';
+          statusEl.innerText = (data.valid ? '✓ ' : '✕ ') + (data.message || (data.valid ? 'Valid' : 'Invalid'));
+        }
+      } catch (err) {
+        if (statusEl) { statusEl.className = 'text-xs font-bold text-red-600'; statusEl.innerText = '✕ Error'; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+      }
+    }
+
+    function resetKeyStatus(service) {
+      const el = document.getElementById(service === 'tmdb' ? 'tmdb-key-status' : 'mdblist-key-status');
+      if (el) el.innerText = '';
+    }
+
+    function buildConfig() {
+      const allCbs = document.querySelectorAll('.cat-cb');
+      const checkedCbs = document.querySelectorAll('.cat-cb:checked');
+      let cats = [];
+      if (allCbs.length > 0 && checkedCbs.length < allCbs.length) {
+        cats = Array.from(checkedCbs).map(cb => cb.value);
+      }
+      const s = sanitizeXtreamInputs();
+      const metaLang = val('meta-lang') || 'en';
+      const arabicMode = val('arabic-mode') || 'all_ar_top';
+      const arabicCatalogs = Boolean(document.getElementById('arabic-catalogs')?.checked);
+
+      const cfg = {
+        type: providerType,
+        addonName: val('addon-name').trim(),
+        host: s.host || val('xtream-host').trim(),
+        username: s.user || val('xtream-user').trim(),
+        password: s.pass || val('xtream-pass').trim(),
+        m3uUrl: val('m3u-url').trim(),
+        tmdbApiKey: val('tmdb-key').trim(),
+        mdblistApiKey: val('mdblist-key').trim(),
+        splitCatalogs: document.getElementById('split-catalogs').checked,
+        includeLive: document.getElementById('inc-live').checked,
+        includeMovies: document.getElementById('inc-movies').checked,
+        includeSeries: document.getElementById('inc-series').checked,
+        includedCategories: cats,
+        preferredLanguages: Array.from(document.querySelectorAll('.lang-cb:checked')).flatMap(cb => cb.value.split(','))
+      };
+      if (metaLang === 'ar') cfg.metaLanguage = 'ar';
+      if (arabicCatalogs) cfg.arabicCatalogs = true;
+      if (arabicMode && arabicMode !== 'all_ar_top') cfg.arabicMode = arabicMode;
+      return cfg;
+    }
+
+    function generateLink() {
+      const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(buildConfig()));
+      const https = window.location.origin + '/' + compressed + '/manifest.json';
+      document.getElementById('manifest-url').value = https;
+      document.getElementById('stremio-btn').href = https.replace(/^https?:\/\//, 'stremio://');
+    }
+
+    function copyManifest() {
+      const i = document.getElementById('manifest-url');
+      navigator.clipboard.writeText(i.value).then(() => toast(t('msgCopied')));
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function hydrateFromUrl() {
+      const m = window.location.pathname.match(/^\/([^/]+)\/configure\/?$/);
+      if (!m) return;
+      try {
+        const json = LZString.decompressFromEncodedURIComponent(m[1]);
+        if (!json) return;
+        const cfg = JSON.parse(json);
+        if (cfg.type) setProviderType(cfg.type);
+        if (cfg.addonName) document.getElementById('addon-name').value = cfg.addonName;
+        if (cfg.host) document.getElementById('xtream-host').value = cfg.host;
+        if (cfg.username) document.getElementById('xtream-user').value = cfg.username;
+        if (cfg.password) document.getElementById('xtream-pass').value = cfg.password;
+        if (cfg.m3uUrl) document.getElementById('m3u-url').value = cfg.m3uUrl;
+        if (cfg.tmdbApiKey) document.getElementById('tmdb-key').value = cfg.tmdbApiKey;
+        if (cfg.mdblistApiKey) document.getElementById('mdblist-key').value = cfg.mdblistApiKey;
+        if (cfg.splitCatalogs !== undefined) document.getElementById('split-catalogs').checked = Boolean(cfg.splitCatalogs);
+        if (cfg.includeLive === false) document.getElementById('inc-live').checked = false;
+        if (cfg.includeMovies === false) document.getElementById('inc-movies').checked = false;
+        if (cfg.includeSeries === false) document.getElementById('inc-series').checked = false;
+        if (cfg.metaLanguage === 'ar') document.getElementById('meta-lang').value = 'ar';
+        if (cfg.arabicCatalogs) document.getElementById('arabic-catalogs').checked = true;
+        if (cfg.arabicMode) document.getElementById('arabic-mode').value = cfg.arabicMode;
+        if (Array.isArray(cfg.includedCategories) && cfg.includedCategories.length > 0) {
+          savedCategories = new Set(cfg.includedCategories.map(String));
+        }
+        if (Array.isArray(cfg.preferredLanguages) && cfg.preferredLanguages.length > 0) {
+          const prefSet = new Set(cfg.preferredLanguages);
+          document.querySelectorAll('.lang-cb').forEach(cb => {
+            const vals = cb.value.split(',');
+            if (vals.some(v => prefSet.has(v))) cb.checked = true;
+          });
+        }
+        showStatus(true, t('msgLoadedTitle'), t('msgLoadedSub'));
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      hydrateFromUrl();
+    });
+  </script>
+</body>
+</html>
