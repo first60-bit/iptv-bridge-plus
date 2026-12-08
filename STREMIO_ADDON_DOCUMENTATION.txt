@@ -124,34 +124,38 @@ required for normal operation. Warm serverless instances use bounded in-memory
 caches for provider lists, categories, episodes, and TMDB lookups.
 
 
-VALIDATED AGAINST
------------------
-Wait—let's check lines 127-161 of STREMIO_ADDON_DOCUMENTATION.txt! Don't type from memory, check the actual output above!
-Line 127: VALIDATION SUMMARY
-Line 128: ------------------
-Line 130: The addon can be validated against the following requirements:
-Line 132:     [PASS] Stremio manifest resource is available
-Line 133:     [PASS] Nuvio-compatible Stremio protocol resources are available
-Line 134:     [PASS] Live TV channel catalog is supported
-Line 135:     [PASS] VOD movie catalog is supported
-Line 136:     [PASS] TV series catalog is supported
-Line 137:     [PASS] Xtream VOD categories are supported
-Line 138:     [PASS] Xtream series categories are supported
-Line 139:     [PASS] M3U group categories are supported
-Line 140:     [PASS] IMDB movie and series stream resolution is supported
-Line 141:     [PASS] TMDB movie and series stream resolution is supported
-Line 142:     [PASS] Exact title matching is used for provider streams
-Line 143:     [PASS] Multiple quality variants can be returned for one exact title
-Line 144:     [PASS] Direct IPTV playback URLs are returned without media proxying
-Line 145:     [PASS] TMDB metadata can enrich the player presentation
-Line 148: IMPORTANT LIMITATIONS
-Line 149: ---------------------
-Line 151: The addon can only return a stream when the connected IPTV provider contains a
-Line 152: matching movie, VOD item, channel, series, or requested episode. TMDB metadata
-Line 153: availability does not guarantee that the user's IPTV subscription contains the
-Line 154: corresponding playable content.
-Line 156: Playback buffering is normally controlled by the IPTV provider, the provider's
-Line 157: stream server, the user's network, ISP routing, VPN, codec compatibility, or
-Line 158: the Stremio/Nuvio player. IPTV Bridge only resolves and returns the direct
-Line 159: provider stream URL.
-Line 161: Users must connect only IPTV sources they are authorized to use.
+VALIDATION SUMMARY
+------------------
+
+The addon can be validated against the following requirements:
+
+    [PASS] Stremio manifest resource is available
+    [PASS] Nuvio-compatible Stremio protocol resources are available
+    [PASS] Live TV channel catalog is supported
+    [PASS] VOD movie catalog is supported
+    [PASS] TV series catalog is supported
+    [PASS] Xtream VOD categories are supported
+    [PASS] Xtream series categories are supported
+    [PASS] M3U group categories are supported
+    [PASS] IMDB movie and series stream resolution is supported
+    [PASS] TMDB movie and series stream resolution is supported
+    [PASS] Exact title matching is used for provider streams
+    [PASS] Multiple quality variants can be returned for one exact title
+    [PASS] Direct IPTV playback URLs are returned without media proxying
+    [PASS] TMDB metadata can enrich the player presentation
+
+
+IMPORTANT LIMITATIONS
+---------------------
+
+The addon can only return a stream when the connected IPTV provider contains a
+matching movie, VOD item, channel, series, or requested episode. TMDB metadata
+availability does not guarantee that the user's IPTV subscription contains the
+corresponding playable content.
+
+Playback buffering is normally controlled by the IPTV provider, the provider's
+stream server, the user's network, ISP routing, VPN, codec compatibility, or
+the Stremio/Nuvio player. IPTV Bridge only resolves and returns the direct
+provider stream URL.
+
+Users must connect only IPTV sources they are authorized to use.
