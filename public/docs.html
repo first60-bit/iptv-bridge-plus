@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docs — IPTV Bridge</title>
+  <meta name="description" content="IPTV Bridge setup, playback, buffering and troubleshooting documentation." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sora: ['Sora', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            caveat: ['Caveat', 'cursive'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ground: '#F5E8C8',
+            black: '#000000',
+            textmain: '#0B0B0B',
+            mutedmain: '#4B5347',
+            accentgreen: '#7FB539',
+            accentgreensoft: '#C9E29A',
+            accentorange: '#F39200',
+            accentyellow: '#F5B800',
+            accentsky: '#6FB8E4',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/theme.css?v=1.6.0" />
+</head>
+<body class="bg-[#F5E8C8] text-[#0B0B0B] antialiased min-h-screen">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 bg-[#F5E8C8] border-b-2 border-black transition-all duration-200" id="nav">
+    <div class="max-w-[1200px] mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] group-hover:bg-[#FFCE85] transition-colors">
+          <img src="/logo.svg" class="w-5 h-5" alt="IPTV Bridge" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-sora font-extrabold text-lg tracking-tight text-black">IPTV Bridge</span>
+          <span class="tag tag--green text-[10px] py-0.5 px-2">v1.6.0</span>
+        </div>
+      </a>
+      
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <nav class="nav-segmented">
+          <a href="/" data-i18n="navHome">Home</a>
+          <a href="/docs" class="on" data-i18n="navDocs">Docs</a>
+        </nav>
+        <button type="button" class="nb-lang-btn js-lang-toggle" title="Switch language">عربي</button>
+        <a href="/configure" class="btn btn-green text-xs sm:text-sm py-2 px-4 rounded-lg flex items-center gap-1.5 shadow-[2px_2px_0px_#000]">
+          <span data-i18n="navConfigure">Configure</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5] rtl-flip"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 pt-12 pb-24">
+    
+    <!-- HEADER -->
+    <header class="max-w-3xl mb-14">
+      <span class="tag tag--orange mb-3" data-i18n="docsBadge">Documentation</span>
+      <h1 class="display text-4xl sm:text-6xl text-black mb-4">
+        <span data-i18n="docsTitle1">Use it. Diagnose it.</span><br><span class="mk"><span data-i18n="docsTitle2">Keep it playing.</span></span>
+      </h1>
+      <p class="text-sm sm:text-base text-[#4B5347] font-medium leading-relaxed" data-i18n="docsSub">
+        Guidance for connecting your IPTV provider, enabling Arabic metadata &amp; presets, installing in Stremio or Nuvio, and solving playback issues.
+      </p>
+    </header>
+
+    <div class="grid lg:grid-cols-[250px_1fr] gap-10">
+      
+      <!-- STICKY SIDEBAR -->
+      <aside id="docs-nav" class="lg:sticky lg:top-24 self-start bg-white border-2 border-black rounded-xl p-5 shadow-[4px_4px_0px_#000] text-sm font-sora font-bold space-y-2.5">
+        <a href="#quick-start" class="block text-black hover:text-[#7FB539] hover:underline">1. Quick start</a>
+        <a href="#stremio" class="block text-black hover:text-[#7FB539] hover:underline">2. Stremio setup</a>
+        <a href="#nuvio" class="block text-black hover:text-[#7FB539] hover:underline">3. Nuvio setup</a>
+        <a href="#using" class="block text-black hover:text-[#7FB539] hover:underline">4. What appears where</a>
+        <a href="#categories" class="block text-black hover:text-[#7FB539] hover:underline">5. Categories &amp; Catalogs</a>
+        <a href="#loading" class="block text-black hover:text-[#7FB539] hover:underline">6. Performance &amp; Caching</a>
+        <a href="#buffering" class="block text-black hover:text-[#7FB539] hover:underline">7. Buffering &amp; Network</a>
+        <a href="#privacy" class="block text-black hover:text-[#7FB539] hover:underline">8. Privacy &amp; Security</a>
+      </aside>
+
+      <!-- ARTICLE CONTENT -->
+      <article class="space-y-10">
+        
+        <!-- QUICK START -->
+        <section id="quick-start" class="p-6 sm:p-8 bg-white border-2 border-black rounded-xl shadow-[5px_5px_0px_#000]">
+          <span class="tag tag--green text-xs mb-3">Step-by-step</span>
+          <h2 class="font-sora font-extrabold text-2xl sm:text-3xl text-black mb-4">Quick start</h2>
+          <ol class="space-y-3 text-sm text-black font-medium list-decimal pl-5 leading-relaxed">
+            <li>Open <a href="/configure" class="font-bold underline text-[#F39200]">Configure Addon</a>.</li>
+            <li>Choose <b>Xtream Codes</b> or <b>M3U Playlist</b> and enter your credentials.</li>
+            <li>Click <b>Test connection</b>, then <b>Connect &amp; Continue</b>.</li>
+            <li>Select your categories (or use <span class="tag tag--green text-[10px] py-0 px-2">🇸🇦 عربي فقط</span>) and generate manifest.</li>
+            <li>Click <b>Install to Stremio</b> or copy the HTTPS URL into Nuvio.</li>
+          </ol>
+        </section>
+
+        <!-- STREMIO SETUP -->
+        <section id="stremio" class="p-6 sm:p-8 bg-white border-2 border-black rounded-xl shadow-[5px_5px_0px_#000]">
+          <span class="tag tag--sky text-xs mb-3">Player integration</span>
+          <h2 class="font-sora font-extrabold text-2xl sm:text-3xl text-black mb-5">Install in Stremio</h2>
+          <div class="space-y-4 font-sans text-sm">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-md bg-[#F5B800] border-2 border-black flex items-center justify-center font-sora font-extrabold shrink-0 shadow-[1px_1px_0px_#000]">1</span>
+              <div>
+                <b class="font-sora font-bold text-black">Generate a configured manifest:</b>
+                <p class="text-xs text-[#4B5347] font-medium mt-0.5">Complete the 3-step configurator. The generated URL contains all your provider settings compressed.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-md bg-[#C9E29A] border-2 border-black flex items-center justify-center font-sora font-extrabold shrink-0 shadow-[1px_1px_0px_#000]">2</span>
+              <div>
+                <b class="font-sora font-bold text-black">Click "Install to Stremio":</b>
+                <p class="text-xs text-[#4B5347] font-medium mt-0.5">Launches the <code class="font-mono text-xs bg-[#FAF7EE] px-1 py-0.5 border border-black rounded">stremio://</code> protocol link directly into your app. Confirm installation.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-md bg-[#FFCE85] border-2 border-black flex items-center justify-center font-sora font-extrabold shrink-0 shadow-[1px_1px_0px_#000]">3</span>
+              <div>
+                <b class="font-sora font-bold text-black">Play with 4K &amp; Arabic priority:</b>
+                <p class="text-xs text-[#4B5347] font-medium mt-0.5">Open any movie or show in Stremio. IPTV Bridge streams appear with platform logos (🍿 Netflix, ⭐ Shahid, 👑 HBO) with Arabic versions ranked first.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- NUVIO SETUP -->
+        <section id="nuvio" class="p-6 sm:p-8 bg-white border-2 border-black rounded-xl shadow-[5px_5px_0px_#000]">
+          <span class="tag tag--orange text-xs mb-3">Player integration</span>
+          <h2 class="font-sora font-extrabold text-2xl sm:text-3xl text-black mb-4">Install in Nuvio</h2>
+          <div class="border-2 border-black rounded-lg overflow-hidden text-sm">
+            <div class="grid sm:grid-cols-[140px_1fr] gap-2 p-4 border-b-2 border-black bg-[#FAF7EE]">
+              <b class="font-sora font-bold">1. Copy URL</b>
+              <span class="text-xs text-[#4B5347] font-medium">Use <b>Copy Manifest URL</b> in step 3. Nuvio requires the full HTTPS link.</span>
+            </div>
+            <div class="grid sm:grid-cols-[140px_1fr] gap-2 p-4 border-b-2 border-black bg-white">
+              <b class="font-sora font-bold">2. Paste in Nuvio</b>
+              <span class="text-xs text-[#4B5347] font-medium">Open Nuvio &gt; Addons &gt; Add Addon by URL, paste and confirm.</span>
+            </div>
+            <div class="grid sm:grid-cols-[140px_1fr] gap-2 p-4 bg-[#FAF7EE]">
+              <b class="font-sora font-bold">3. Stream</b>
+              <span class="text-xs text-[#4B5347] font-medium">Browse catalogs or search any movie. Content maps straight to your server.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRIVACY -->
+        <section id="privacy" class="p-6 sm:p-8 bg-[#EAF7D5] border-2 border-black rounded-xl shadow-[5px_5px_0px_#000]">
+          <span class="tag tag--green text-xs mb-3">Privacy by design</span>
+          <h2 class="font-sora font-extrabold text-2xl sm:text-3xl text-black mb-3">Privacy &amp; Security</h2>
+          <p class="text-sm text-black font-medium leading-relaxed">
+            Your IPTV credentials are encrypted and compressed directly into the manifest URL using LZ-String. They are never saved into any external database or storage. Keep your manifest link private just like a password.
+          </p>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <footer class="border-t-2 border-black py-8 bg-[#F5E8C8] text-center text-xs font-semibold text-[#4B5347]">
+    <span>IPTV Bridge · EasyUsenet-Inspired Neobrutalist Design</span>
+  </footer>
+
+  <script src="/theme.js?v=1.6.0"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
