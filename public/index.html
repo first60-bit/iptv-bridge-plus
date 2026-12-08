@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPTV Bridge — Cinema for your Stremio &amp; Nuvio</title>
+  <meta name="description" content="Connect Xtream Codes or M3U IPTV to Stremio & Nuvio with TMDB matching, global search and clean categories. Serverless, free, Vercel-ready." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Caveat:wght@700&family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sora: ['Sora', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            caveat: ['Caveat', 'cursive'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ground: '#F5E8C8',
+            black: '#000000',
+            textmain: '#0B0B0B',
+            mutedmain: '#4B5347',
+            accentgreen: '#7FB539',
+            accentgreensoft: '#C9E29A',
+            accentorange: '#F39200',
+            accentyellow: '#F5B800',
+            accentsky: '#6FB8E4',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/theme.css?v=1.6.0" />
+</head>
+<body class="bg-[#F5E8C8] text-[#0B0B0B] antialiased">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 bg-[#F5E8C8] border-b-2 border-black transition-all duration-200" id="nav">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-10 py-3.5 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] group-hover:bg-[#FFCE85] transition-colors">
+          <img src="/logo.svg" class="w-5 h-5" alt="IPTV Bridge" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-sora font-extrabold text-lg tracking-tight text-black">IPTV Bridge</span>
+          <span class="tag tag--green text-[10px] py-0.5 px-2">v1.6.0</span>
+        </div>
+      </a>
+      
+      <!-- Nav segmented links -->
+      <nav class="hidden md:flex nav-segmented">
+        <a href="#how" data-i18n="navMethod">Method</a>
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#stack" data-i18n="navStack">Stack</a>
+        <a href="/docs" data-i18n="navDocs">Docs</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" class="nb-lang-btn js-lang-toggle" title="Switch language">عربي</button>
+        <a href="/configure" class="btn btn-green text-xs sm:text-sm py-2 px-4 sm:px-5 rounded-lg flex items-center gap-1.5 shadow-[3px_3px_0px_#000]">
+          <span data-i18n="navConfigure">Configure</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5] rtl-flip"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <header class="relative z-10 min-h-[85vh] flex flex-col justify-center px-5 sm:px-10 pt-16 pb-16 overflow-hidden">
+    <div class="max-w-[1400px] mx-auto w-full relative z-10">
+      
+      <!-- Badges row -->
+      <div class="flex items-center gap-2.5 mb-8 flex-wrap">
+        <span class="tag tag--green" data-i18n="idxTag1">Serverless</span>
+        <span class="tag tag--orange" data-i18n="idxTag2">Stremio · Nuvio</span>
+        <span class="tag tag--sky" data-i18n="idxTag3">Free on Vercel</span>
+        <span class="tag tag--white" data-i18n="idxTag4">100% Private</span>
+      </div>
+
+      <!-- Main Headline with EasyUsenet Neobrutalism highlighter marker -->
+      <h1 class="display text-[12vw] sm:text-[9vw] lg:text-[7.2vw] leading-[1.05] text-black">
+        <span class="block" data-i18n="idxHero1">Turn your IPTV</span>
+        <span class="block"><span data-i18n="idxHero2Pre">into a </span><span class="mk"><span data-i18n="idxHero2Hi">cinema.</span></span></span>
+      </h1>
+
+      <div class="mt-8 grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+        <div>
+          <p class="text-base sm:text-xl text-[#4B5347] max-w-xl leading-relaxed font-sans font-medium" data-i18n="idxHeroSub">
+            Xtream Codes or an M3U link becomes organized catalogs, global search, and automatic TMDB matching — every film and show resolves straight to your personal IPTV sources.
+          </p>
+          <div class="mt-4 flex items-center gap-2">
+            <span class="scribble text-2xl text-[#F39200]" data-i18n="idxScribble">✦ Full Arabic support, smart presets, 4K detection &amp; studio badges built in!</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row md:justify-end gap-3.5">
+          <a href="/configure" class="btn btn-green px-8 py-4 rounded-lg font-sora font-extrabold text-base flex items-center justify-center gap-2 shadow-[5px_5px_0px_#000]">
+            <span data-i18n="idxBtnStart">Configure now</span>
+            <i data-lucide="arrow-up-right" class="w-5 h-5 stroke-[2.5] rtl-flip"></i>
+          </a>
+          <a href="#how" class="ghost px-7 py-4 rounded-lg font-sora font-extrabold text-base flex items-center justify-center gap-2 shadow-[4px_4px_0px_#000]">
+            <span data-i18n="idxBtnMethod">The method</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MARQUEE STRIP -->
+  <section class="relative z-10 border-y-2 border-black bg-[#F5B800] py-4 overflow-hidden shadow-[0_4px_0px_#000]">
+    <div id="marquee-track" class="marquee items-center gap-8 font-sora font-extrabold text-black"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="relative z-10 px-5 sm:px-10 py-20 border-b-2 border-black bg-[#F5E8C8]">
+    <div class="max-w-[1400px] mx-auto">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        
+        <div class="stat p-6 sm:p-8 rounded-xl border-2 border-black bg-white shadow-[5px_5px_0px_#000]">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-md bg-[#FFCE85] border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+              <i data-lucide="plug-zap" class="w-4 h-4 text-black stroke-[2.5]"></i>
+            </div>
+            <span class="text-xs font-sora font-bold uppercase tracking-wider text-[#4B5347]">Inputs</span>
+          </div>
+          <p class="font-sora font-extrabold text-5xl sm:text-6xl text-[#F39200] leading-none">2</p>
+          <p class="text-sm text-black font-sora font-bold mt-3">Provider formats</p>
+          <p class="text-xs text-[#4B5347] font-medium mt-1">Xtream Codes &amp; M3U / M3U8</p>
+        </div>
+
+        <div class="stat p-6 sm:p-8 rounded-xl border-2 border-black bg-white shadow-[5px_5px_0px_#000]">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-md bg-[#C9E29A] border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+              <i data-lucide="layout-grid" class="w-4 h-4 text-black stroke-[2.5]"></i>
+            </div>
+            <span class="text-xs font-sora font-bold uppercase tracking-wider text-[#4B5347]">Catalogs</span>
+          </div>
+          <p class="font-sora font-extrabold text-5xl sm:text-6xl text-[#7FB539] leading-none">3</p>
+          <p class="text-sm text-black font-sora font-bold mt-3">Content types</p>
+          <p class="text-xs text-[#4B5347] font-medium mt-1">Live TV · Movies · Series</p>
+        </div>
+
+        <div class="stat p-6 sm:p-8 rounded-xl border-2 border-black bg-white shadow-[5px_5px_0px_#000]">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-md bg-[#DDEBF6] border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+              <i data-lucide="database" class="w-4 h-4 text-black stroke-[2.5]"></i>
+            </div>
+            <span class="text-xs font-sora font-bold uppercase tracking-wider text-[#4B5347]">Infra</span>
+          </div>
+          <p class="font-sora font-extrabold text-5xl sm:text-6xl text-[#6FB8E4] leading-none">0</p>
+          <p class="text-sm text-black font-sora font-bold mt-3">Databases or servers</p>
+          <p class="text-xs text-[#4B5347] font-medium mt-1">Fully stateless &amp; serverless</p>
+        </div>
+
+        <div class="stat p-6 sm:p-8 rounded-xl border-2 border-black bg-white shadow-[5px_5px_0px_#000]">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-md bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+              <i data-lucide="wallet" class="w-4 h-4 text-black stroke-[2.5]"></i>
+            </div>
+            <span class="text-xs font-sora font-bold uppercase tracking-wider text-[#4B5347]">Cost</span>
+          </div>
+          <p class="font-sora font-extrabold text-5xl sm:text-6xl text-black leading-none">$0</p>
+          <p class="text-sm text-black font-sora font-bold mt-3">Hosting on Vercel / VM</p>
+          <p class="text-xs text-[#4B5347] font-medium mt-1">Free tier or self-hosted</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVIDER FORMATS -->
+  <section class="relative z-10 px-5 sm:px-10 py-24 border-b-2 border-black bg-[#FAF7EE]">
+    <div class="max-w-[1400px] mx-auto">
+      
+      <div class="flex items-end justify-between mb-12 flex-wrap gap-4">
+        <div>
+          <span class="tag tag--orange mb-3">Two ways in</span>
+          <h2 class="display text-4xl sm:text-6xl text-black">
+            Bring your own <span class="mk">source.</span>
+          </h2>
+        </div>
+        <a href="/configure" class="btn btn-green text-sm px-5 py-3 rounded-lg flex items-center gap-2 shadow-[4px_4px_0px_#000]">
+          Connect now <i data-lucide="arrow-up-right" class="w-4 h-4 stroke-[2.5]"></i>
+        </a>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        
+        <!-- Xtream Codes -->
+        <div class="pcard p-7 sm:p-9 rounded-xl border-2 border-black bg-white shadow-[6px_6px_0px_#000]">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-12 h-12 rounded-lg bg-[#FFCE85] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+              <i data-lucide="key-round" class="w-6 h-6 text-black stroke-[2.5]"></i>
+            </div>
+            <span class="tag tag--green text-xs">Recommended</span>
+          </div>
+          <h3 class="text-2xl font-sora font-extrabold mb-2 text-black">Xtream Codes API</h3>
+          <p class="text-sm text-[#4B5347] font-sans font-medium leading-relaxed mb-6">
+            Host, username and password. We pull live, VOD and series categories directly — with full Arabic hierarchy, 4K priority, and studio logos.
+          </p>
+          <ul class="space-y-3 text-sm font-sans font-semibold text-black">
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-5 h-5 text-[#7FB539] stroke-[3]"></i> Native category structure &amp; Arabic sorting</li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-5 h-5 text-[#7FB539] stroke-[3]"></i> Per-episode series resolution with TMDB</li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-5 h-5 text-[#7FB539] stroke-[3]"></i> Platform logos: Netflix, Shahid VIP, HBO Max</li>
+          </ul>
+        </div>
+
+        <!-- M3U Playlist -->
+        <div class="pcard p-7 sm:p-9 rounded-xl border-2 border-black bg-white shadow-[6px_6px_0px_#000]">
+          <div class="flex items-center justify-between mb-6">
+            <div class="w-12 h-12 rounded-lg bg-[#DDEBF6] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+              <i data-lucide="link-2" class="w-6 h-6 text-black stroke-[2.5]"></i>
+            </div>
+            <span class="tag tag--sky text-xs">Universal</span>
+          </div>
+          <h3 class="text-2xl font-sora font-extrabold mb-2 text-black">M3U / M3U8 Playlist</h3>
+          <p class="text-sm text-[#4B5347] font-sans font-medium leading-relaxed mb-6">
+            Any single playlist URL. We parse group titles, logos and TVG metadata, then organize everything automatically into Stremio catalogs.
+          </p>
+          <ul class="space-y-3 text-sm font-sans font-semibold text-black">
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-5 h-5 text-[#7FB539] stroke-[3]"></i> Works with any standard IPTV provider</li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-5 h-5 text-[#7FB539] stroke-[3]"></i> Auto group, category &amp; type detection</li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-5 h-5 text-[#7FB539] stroke-[3]"></i> Logo and channel artwork extraction</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW / METHOD -->
+  <section id="how" class="relative z-10 px-5 sm:px-10 py-24 sm:py-32 border-b-2 border-black bg-[#F5E8C8]">
+    <div class="max-w-[1400px] mx-auto">
+      
+      <div class="flex items-baseline justify-between mb-14 flex-wrap gap-4">
+        <div>
+          <span class="tag tag--green mb-3">How it works</span>
+          <h2 class="display text-4xl sm:text-7xl text-black">
+            The <span class="mk">method.</span>
+          </h2>
+        </div>
+        <span class="text-sm font-sans font-semibold text-[#4B5347] max-w-xs">Three simple stages, one glorious experience in Stremio.</span>
+      </div>
+
+      <div id="method-grid" class="grid md:grid-cols-3 gap-6">
+        
+        <div class="method-card p-8 rounded-xl border-2 border-black bg-white shadow-[6px_6px_0px_#000]">
+          <div class="flex items-center justify-between mb-6">
+            <span class="display text-5xl font-extrabold text-[#FFCE85]">01</span>
+            <div class="w-10 h-10 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+              <i data-lucide="plug-zap" class="w-5 h-5 text-black stroke-[2.5]"></i>
+            </div>
+          </div>
+          <h3 class="text-2xl font-sora font-extrabold mb-3 text-black">Connect</h3>
+          <p class="text-sm text-[#4B5347] font-sans font-medium leading-relaxed">
+            Drop in Xtream credentials or an M3U URL. We parse channels, movies and series in one lightning-fast pass and keep catalogs cached warm.
+          </p>
+        </div>
+
+        <div class="method-card p-8 rounded-xl border-2 border-black bg-white shadow-[6px_6px_0px_#000]">
+          <div class="flex items-center justify-between mb-6">
+            <span class="display text-5xl font-extrabold text-[#C9E29A]">02</span>
+            <div class="w-10 h-10 rounded-lg bg-[#7FB539] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+              <i data-lucide="clapperboard" class="w-5 h-5 text-black stroke-[2.5]"></i>
+            </div>
+          </div>
+          <h3 class="text-2xl font-sora font-extrabold mb-3 text-black">Resolve &amp; Match</h3>
+          <p class="text-sm text-[#4B5347] font-sans font-medium leading-relaxed">
+            Titles are stripped of release clutter and matched to TMDB — posters, years, ratings, and studio logos line up with Arabic content prioritized.
+          </p>
+        </div>
+
+        <div class="method-card p-8 rounded-xl border-2 border-black bg-white shadow-[6px_6px_0px_#000]">
+          <div class="flex items-center justify-between mb-6">
+            <span class="display text-5xl font-extrabold text-[#FFCE85]">03</span>
+            <div class="w-10 h-10 rounded-lg bg-[#F39200] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+              <i data-lucide="play" class="w-5 h-5 text-black stroke-[2.5]"></i>
+            </div>
+          </div>
+          <h3 class="text-2xl font-sora font-extrabold mb-3 text-black">Stream</h3>
+          <p class="text-sm text-[#4B5347] font-sans font-medium leading-relaxed">
+            Search anything in Stremio or Nuvio and your own IPTV source appears as a playable stream. One tap and playback begins instantly.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="relative z-10 px-5 sm:px-10 py-20 border-b-2 border-black bg-[#FAF7EE]">
+    <div class="max-w-[1400px] mx-auto">
+      <div class="mb-10">
+        <span class="tag tag--orange mb-3">Key Features</span>
+        <h2 class="display text-3xl sm:text-5xl text-black">What you get</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        
+        <div class="p-6 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-[#C9E29A] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+            <i data-lucide="languages" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <div>
+            <h3 class="font-sora font-extrabold text-lg text-black mb-1">Arabic Priority &amp; Hierarchy</h3>
+            <p class="text-sm text-[#4B5347] font-medium leading-relaxed">النسخ العربية والترجمات تأتي دائماً في مقدمة نتائج البحث، مع التعرف الدقيق على الدبلجة واللغات الأوروبية.</p>
+          </div>
+        </div>
+
+        <div class="p-6 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-[#FFCE85] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+            <i data-lucide="sparkles" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <div>
+            <h3 class="font-sora font-extrabold text-lg text-black mb-1">Smart 4K &amp; FHD Detection</h3>
+            <p class="text-sm text-[#4B5347] font-medium leading-relaxed">معالجة الأحرف المرتفعة (⁴ᴷ، ᴴᴰ) والـ Remux/BluRay، وترتيب جودات العرض من الأعلى للأسفل بدقة تامة.</p>
+          </div>
+        </div>
+
+        <div class="p-6 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+            <i data-lucide="clapperboard" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <div>
+            <h3 class="font-sora font-extrabold text-lg text-black mb-1">Exclusive Studio Logos</h3>
+            <p class="text-sm text-[#4B5347] font-medium leading-relaxed">شارات منصات مميزة في ستريميو (🍿 Netflix، ⭐ Shahid VIP، 👑 HBO Max، 🍏 Apple TV+) بدون دوائر مبهمة.</p>
+          </div>
+        </div>
+
+        <div class="p-6 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-[#DDEBF6] border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
+            <i data-lucide="shield-check" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <div>
+            <h3 class="font-sora font-extrabold text-lg text-black mb-1">Zero Databases &amp; 100% Private</h3>
+            <p class="text-sm text-[#4B5347] font-medium leading-relaxed">بيانات اشتراكك مشفرة ومضغوطة داخل رابط الإضافة فقط ولا يتم حفظ أي بيانات على أي خادم خارجي.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE / STACK -->
+  <section id="stack" class="relative z-10 px-5 sm:px-10 py-20 border-b-2 border-black bg-[#F5E8C8]">
+    <div class="max-w-[1400px] mx-auto">
+      
+      <div class="flex items-center justify-between mb-12 flex-wrap gap-4">
+        <div>
+          <span class="tag tag--sky mb-3">Architecture</span>
+          <h2 class="display text-4xl sm:text-6xl text-black">
+            Under the <span class="mk">hood.</span>
+          </h2>
+        </div>
+        <a href="https://github.com/jozphe/IPTV-BRIDGE" target="_blank" rel="noreferrer" class="btn btn--white text-xs sm:text-sm py-2.5 px-4 rounded-lg flex items-center gap-2 shadow-[3px_3px_0px_#000]">
+          <i data-lucide="github" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>View Source</span>
+        </a>
+      </div>
+
+      <!-- Bento Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="bento col-span-1 sm:col-span-2 lg:row-span-2 rounded-xl border-2 border-black p-8 bg-white shadow-[6px_6px_0px_#000] flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="display text-6xl text-[#FFCE85]">01</span>
+            <div class="w-12 h-12 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+              <i data-lucide="server-cog" class="w-6 h-6 text-black stroke-[2.5]"></i>
+            </div>
+          </div>
+          <div class="mt-8">
+            <h3 class="display text-3xl mb-2 text-black">Serverless &amp; Lightweight</h3>
+            <p class="text-sm text-[#4B5347] font-sans font-medium leading-relaxed">
+              TypeScript compiled to clean, fast endpoints. No heavy databases or memory hogs. Runs directly in Docker or Node.js on your server with minimal CPU consumption.
+            </p>
+          </div>
+        </div>
+
+        <div class="bento rounded-xl border-2 border-black p-6 bg-white shadow-[4px_4px_0px_#000]">
+          <div class="w-10 h-10 rounded-lg bg-[#C9E29A] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] mb-4">
+            <i data-lucide="database-zap" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <h4 class="font-sora font-extrabold text-base mb-1 text-black">Fully Stateless</h4>
+          <p class="text-xs text-[#4B5347] font-medium leading-relaxed">Configuration is packed inside the manifest URL using LZ-String.</p>
+        </div>
+
+        <div class="bento rounded-xl border-2 border-black p-6 bg-white shadow-[4px_4px_0px_#000]">
+          <div class="w-10 h-10 rounded-lg bg-[#DDEBF6] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] mb-4">
+            <i data-lucide="scan-search" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <h4 class="font-sora font-extrabold text-base mb-1 text-black">Strict Scoring</h4>
+          <p class="text-xs text-[#4B5347] font-medium leading-relaxed">Levenshtein similarity &amp; regexes ensure only exact titles match.</p>
+        </div>
+
+        <div class="bento rounded-xl border-2 border-black p-6 bg-white shadow-[4px_4px_0px_#000]">
+          <div class="w-10 h-10 rounded-lg bg-[#FFCE85] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] mb-4">
+            <i data-lucide="shield-check" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <h4 class="font-sora font-extrabold text-base mb-1 text-black">Private by Design</h4>
+          <p class="text-xs text-[#4B5347] font-medium leading-relaxed">Your IPTV credentials are never saved in any external logs or databases.</p>
+        </div>
+
+        <div class="bento rounded-xl border-2 border-black p-6 bg-white shadow-[4px_4px_0px_#000]">
+          <div class="w-10 h-10 rounded-lg bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000] mb-4">
+            <i data-lucide="plug" class="w-5 h-5 text-black stroke-[2.5]"></i>
+          </div>
+          <h4 class="font-sora font-extrabold text-base mb-1 text-black">Protocol-Native</h4>
+          <p class="text-xs text-[#4B5347] font-medium leading-relaxed">Full Stremio v3 protocol support: catalog, meta, stream, and subtitles.</p>
+        </div>
+
+        <!-- Tech tags strip -->
+        <div class="col-span-1 sm:col-span-2 lg:col-span-4 rounded-xl border-2 border-black p-5 bg-[#FAF7EE] shadow-[4px_4px_0px_#000] flex flex-wrap items-center gap-2">
+          <span class="text-xs font-sora font-extrabold uppercase tracking-wide text-black mr-2">Built with:</span>
+          <span class="tag tag--white text-xs">TypeScript</span>
+          <span class="tag tag--white text-xs">Node · Express</span>
+          <span class="tag tag--green text-xs">TMDB API</span>
+          <span class="tag tag--orange text-xs">Xtream Codes</span>
+          <span class="tag tag--sky text-xs">M3U / M3U8</span>
+          <span class="tag tag--white text-xs">LZ-String</span>
+          <span class="tag tag--white text-xs">Docker</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="relative z-10 px-5 sm:px-10 py-24 border-b-2 border-black bg-[#FAF7EE]">
+    <div class="max-w-[850px] mx-auto">
+      <div class="text-center mb-12">
+        <span class="tag tag--orange mb-3">FAQ</span>
+        <h2 class="display text-4xl sm:text-6xl text-black">Common questions</h2>
+      </div>
+
+      <div class="space-y-4">
+        
+        <details class="group p-5 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000]">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-sora font-extrabold text-base sm:text-lg text-black">
+            <span>Do I need a TMDB API key?</span>
+            <span class="w-7 h-7 rounded-md bg-[#F5B800] border-2 border-black flex items-center justify-center font-bold text-sm group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-sm text-[#4B5347] font-medium mt-3 leading-relaxed border-t-2 border-black/10 pt-3">
+            It's optional but highly recommended. A free TMDB v3 key provides rich poster artwork, synopses, and exact IMDb/TMDB matching so Stremio's global search can instantly pinpoint your IPTV channels, movies, and series.
+          </p>
+        </details>
+
+        <details class="group p-5 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000]">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-sora font-extrabold text-base sm:text-lg text-black">
+            <span>Where are my IPTV credentials stored?</span>
+            <span class="w-7 h-7 rounded-md bg-[#F5B800] border-2 border-black flex items-center justify-center font-bold text-sm group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-sm text-[#4B5347] font-medium mt-3 leading-relaxed border-t-2 border-black/10 pt-3">
+            Nowhere on our servers! Your credentials are LZ-compressed and encrypted into the manifest URL you generate. The addon is completely stateless and private.
+          </p>
+        </details>
+
+        <details class="group p-5 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000]">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-sora font-extrabold text-base sm:text-lg text-black">
+            <span>Does it work on Android TV, Smart TV, and Mobile?</span>
+            <span class="w-7 h-7 rounded-md bg-[#F5B800] border-2 border-black flex items-center justify-center font-bold text-sm group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-sm text-[#4B5347] font-medium mt-3 leading-relaxed border-t-2 border-black/10 pt-3">
+            Yes! Because it outputs standard Stremio v3 manifests, once you install the addon on your account, it automatically syncs across Stremio on Android TV, Google TV, Samsung/LG TV, Firestick, PC, Mac, iOS (via Stremio Web / Nuvio), and Android phones.
+          </p>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / FOOTER -->
+  <footer class="relative z-10 px-5 sm:px-10 pt-20 pb-12 bg-[#F5E8C8]">
+    <div class="max-w-[1400px] mx-auto">
+      
+      <!-- Big Callout -->
+      <div class="p-8 sm:p-14 bg-[#F5B800] border-2 border-black rounded-2xl shadow-[8px_8px_0px_#000] mb-16 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div>
+          <span class="tag tag--white mb-3">Ready in 2 minutes</span>
+          <h2 class="display text-4xl sm:text-6xl text-black">
+            Press <span class="underline decoration-black decoration-4">play.</span>
+          </h2>
+          <p class="text-base text-black/80 font-medium mt-2 max-w-lg">Transform your IPTV subscription into a modern streaming experience right now.</p>
+        </div>
+        <a href="/configure" class="btn btn-green px-8 py-5 rounded-xl font-sora font-extrabold text-lg flex items-center gap-3 shadow-[5px_5px_0px_#000] whitespace-nowrap">
+          <span>Build your addon</span>
+          <i data-lucide="arrow-right" class="w-5 h-5 stroke-[3]"></i>
+        </a>
+      </div>
+
+      <!-- Footer Columns -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-10 border-t-2 border-black">
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded bg-[#F5B800] border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+              <img src="/logo.svg" class="w-4 h-4" alt="" />
+            </div>
+            <span class="font-sora font-extrabold text-base text-black">IPTV Bridge</span>
+          </div>
+          <p class="text-xs text-[#4B5347] font-medium leading-relaxed max-w-xs">
+            Turn any Xtream or M3U source into a beautifully organized Stremio &amp; Nuvio experience.
+          </p>
+        </div>
+        <div>
+          <p class="text-xs uppercase font-sora font-bold text-black mb-3">Navigation</p>
+          <ul class="space-y-2 text-sm font-semibold text-black">
+            <li><a href="#how" class="hover:underline">Method</a></li>
+            <li><a href="#features" class="hover:underline">Features</a></li>
+            <li><a href="#stack" class="hover:underline">Architecture</a></li>
+            <li><a href="/configure" class="hover:underline">Configure Addon</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="text-xs uppercase font-sora font-bold text-black mb-3">Resources</p>
+          <ul class="space-y-2 text-sm font-semibold text-black">
+            <li><a href="/docs" class="hover:underline">Documentation</a></li>
+            <li><a href="#faq" class="hover:underline">FAQ</a></li>
+            <li><a href="https://www.themoviedb.org/settings/api" target="_blank" class="hover:underline">Get TMDB Key</a></li>
+            <li><a href="https://www.stremio.com" target="_blank" class="hover:underline">Stremio</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="text-xs uppercase font-sora font-bold text-black mb-3">Free &amp; Open</p>
+          <p class="text-xs text-[#4B5347] font-medium mb-3">Compatible with Stremio v3 Addon protocol.</p>
+          <a href="/configure" class="tag tag--green text-xs py-1.5 px-3">Start Streaming 🚀</a>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t-2 border-black text-xs font-semibold text-[#4B5347]">
+        <span>© <span id="year"></span> IPTV Bridge · EasyUsenet-Inspired Neobrutalist Design</span>
+        <span>Built with passion for clean streaming</span>
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="/theme.js?v=1.6.0"></script>
+  <script>
+    /* Marquee */
+    (function(){
+      const words=['Xtream Codes','M3U8','TMDB','Shahid VIP','Netflix','Dolby Vision','4K UHD','Arabic First','Stremio','Nuvio','Serverless'];
+      const seq=words.concat(words);
+      document.getElementById('marquee-track').innerHTML=seq.map(w=>'<span class="flex items-center gap-8"><span class="text-lg tracking-wider">'+w+'</span><span class="w-2.5 h-2.5 rounded-full bg-black"></span></span>').join('');
+    })();
+
+    document.addEventListener('DOMContentLoaded', function () {
+      lucide.createIcons();
+      var y = document.getElementById('year');
+      if (y) y.textContent = new Date().getFullYear();
+    });
+  </script>
+</body>
+</html>
