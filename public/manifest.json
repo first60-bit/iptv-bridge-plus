@@ -1,6 +1,6 @@
 {
   "id": "org.iptv.bridge",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "name": "IPTV Bridge",
   "description": "Serverless Xtream and M3U IPTV addon with VOD movies, live channels, series, TMDB resolution, and exact-title stream matching.",
   "logo": "https://iptvbridge.vercel.app/logo.png",
@@ -68,5 +68,9 @@
   "behaviorHints": {
     "configurable": true,
     "configurationRequired": false
+  },
+  "stremioAddonsConfig": {
+    "issuer": "https://stremio-addons.net",
+    "signature": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..sDeakIt0DgWeZfmybeXOtg.4CyianytJ8NJmM7wv_juUymvNauoIMuz72EhdOouvhkXKEJNJ_UYV6f9WO7LHkN6USr1lGBcpvcs06asWY_26pmgQRT7AAeckgy2bTxJHqSfvq3sRkGiVcD0tYdejeTf.HkVET5t7lZd4yv_2mUiTow"
   }
 }

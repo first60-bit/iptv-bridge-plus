@@ -35,9 +35,10 @@ export function titleIdentity(rawTitle: string): string {
     .replace(/^(the|a|an|le|la|les|el|los|las|il|lo|un|una|der|die|das)\s+/, '');
 }
 
-const RELEASE_TAG_PATTERN = /(?:4K|UHD|2160p|1080p|720p|480p|FHD|HD|SD|HEVC|H\.?265|H\.?264|x265|x264|RAW|WEB[ .-]?DL|WEBRip|BluRay|BRRip|DVDRip|HDR10?|Dolby|Atmos|AAC|AC3|DTS|MULTI|MULTiSUB|Dual[ .-]?Audio|MSUB|ESUB|VOSTFR|VOST)/gi;
-const RELEASE_BRACKETS_PATTERN = /\[\s*(?:4K|UHD|2160p|1080p|720p|480p|FHD|HD|SD|HEVC|H\.?265|H\.?264|x265|x264|RAW|WEB[ .-]?DL|WEBRip|BluRay|BRRip|DVDRip|HDR10?|Dolby|Atmos|AAC|AC3|DTS|MULTI|MULTiSUB|Dual[ .-]?Audio)\s*\]/gi;
-const LANG_TAGS_PATTERN = /\b(?:EN|ENG|English|US|USA|UK|GB|FR|FRE|French|ES|SPA|Spanish|DE|GER|German|IT|ITA|Italian|PT|POR|Portuguese|HI|HIN|Hindi|AR|ARA|Arabic|TR|TUR|Turkish|IR|IRAN|FARSI|PERSIAN|KU|KUR|KURD|KURDISH|SORANI|BADINI|PL|POL|POLISH|GR|GRE|GREEK|SC|SCAN|SCANDINAVIA|NORDIC|SE|SWE|SWEDISH|NO|NOR|NORWEGIAN|DK|DAN|DANISH|FI|FIN|FINNISH|NL|DUT|DUTCH|RO|RUM|ROMANIAN|AL|ALB|ALBANIAN)\b/gi;
+const RELEASE_TAG_PATTERN = /(?:^|(?<=[\s._\-(\[|]))(?:4K|UHD|2160p|1080p|720p|480p|FHD|HD|SD|HEVC|H\.?265|H\.?264|x265|x264|RAW|WEB[ .-]?DL|WEBRip|BluRay|BRRip|DVDRip|HDR10?\+?|Dolby(?:\s*(?:Vision|Audio|Atmos))?|Atmos|AAC|AC3|DTS|MULTI|MULTiSUB|Dual[ .-]?Audio|MSUB|ESUB|VOSTFR|VOST)(?=$|[\s._\-)\]|])/gi;
+const RELEASE_BRACKETS_PATTERN = /\[\s*(?:4K|UHD|2160p|1080p|720p|480p|FHD|HD|SD|HEVC|H\.?265|H\.?264|x265|x264|RAW|WEB[ .-]?DL|WEBRip|BluRay|BRRip|DVDRip|HDR10?\+?|Dolby(?:\s*(?:Vision|Audio|Atmos))?|Atmos|AAC|AC3|DTS|MULTI|MULTiSUB|Dual[ .-]?Audio)\s*\]/gi;
+const BRACKETED_LANG_TAGS_PATTERN = /[\(\[]\s*(?:EN|ENG|US|USA|UK|GB|FR|FRE|ES|SPA|DE|GER|IT|ITA|PT|POR|HI|HIN|AR|ARA|TR|TUR|IR|KU|KUR|PL|GR|SC|SE|NO|DK|FI|NL|RO|AL|JP|KR|CN|RU|BG|CZ|HU|UA|MULTI|SUB|DUB)\s*[\)\]]/gi;
+const LANG_TAGS_PATTERN = /\b(?:ENG|English|USA|FRE|French|SPA|Spanish|GER|German|ITA|Italian|POR|Portuguese|HIN|Hindi|ARA|Arabic|TUR|Turkish|IRAN|FARSI|PERSIAN|KUR|KURD|KURDISH|SORANI|BADINI|POL|POLISH|GRE|GREEK|SCAN|SCANDINAVIA|NORDIC|SWE|SWEDISH|NOR|NORWEGIAN|DAN|DANISH|FIN|FINNISH|DUT|DUTCH|RUM|ROMANIAN|ALB|ALBANIAN)\b/gi;
 const ARABIC_MEDIA_PREFIX_PATTERN = /^(?:فيلم|مسلسل|سلسلة|برنامج|كرتون\s*زمان|كرتون|انمي|أنمي|رسوم\s*متحركة|افلام|أفلام|[\s:\|\-])+/gi;
 const ARABIC_TAGS_PATTERN = /(?:^|[^\p{L}\p{N}])(?:مترجم|مدبلج|كامل|كاملة|حصري|دبلجة\s*عربية|مدبلجة|جودة\s*عالية|دۆبلاژ|ژێرنووس|کوردی|کوردستان)(?:[^\p{L}\p{N}]|$)/gui;
 const SE_EP_PATTERN = /(?:S|Season\s*)(\d{1,2})\s*(?:E|Ep|Episode\s*|x|\-)\s*(\d{1,3})/gi;
@@ -113,6 +114,7 @@ export function cleanTitle(rawTitle: string): CleanedTitle {
   cleaned = cleaned.replace(/(?:[\._\-](?:msub|multisub|esub|sub|eng|en|fr|tr|de|es|esp|it|nl|pt|ar|ru|pl|ro|gr|se|no|dk|fi|alb|ind|qb|vostfr|vost|multi|dl))+$/gi, '');
 
   // Standalone language/provider tags are metadata, not title identity.
+  cleaned = cleaned.replace(BRACKETED_LANG_TAGS_PATTERN, '');
   cleaned = cleaned.replace(LANG_TAGS_PATTERN, '');
 
   // Remove S01E02 patterns and Arabic episode patterns

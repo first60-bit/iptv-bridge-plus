@@ -128,7 +128,7 @@ export async function getManifest(config: UserConfig, baseUrl?: string): Promise
 
   return {
     id: addonId,
-    version: '1.6.0',
+    version: '1.6.1',
     name: addonDisplayName,
     description: 'Serverless Xtream & M3U IPTV Addon with TMDB Resolution, Global Search & Clean Categorization',
     logo,
@@ -136,15 +136,19 @@ export async function getManifest(config: UserConfig, baseUrl?: string): Promise
       { name: 'catalog', types: ['tv', 'movie', 'series'] },
       // meta only for our own items; TMDB/Cinemeta handle tt/tmdb metadata
       { name: 'meta', types: ['tv', 'movie', 'series'], idPrefixes: ['iptv:'] },
-      // streams for both our items AND global IMDB/TMDB ids (popular catalogs)
-      { name: 'stream', types: ['movie', 'series', 'tv'], idPrefixes: ['iptv:', 'tt', 'tmdb:'] }
+      // streams for both our items AND global IMDB/TMDB/Anime/TVDB ids
+      { name: 'stream', types: ['movie', 'series', 'tv', 'anime'], idPrefixes: ['iptv:', 'tt', 'imdb:', 'tmdb:', 'kitsu:', 'mal:', 'anilist:', 'anidb:', 'tvdb:'] }
     ],
-    types: ['tv', 'movie', 'series'],
+    types: ['tv', 'movie', 'series', 'anime'],
     catalogs,
-    idPrefixes: ['iptv:', 'tt', 'tmdb:'],
+    idPrefixes: ['iptv:', 'tt', 'imdb:', 'tmdb:', 'kitsu:', 'mal:', 'anilist:', 'anidb:', 'tvdb:'],
     behaviorHints: {
       configurable: true,
       configurationRequired: false
+    },
+    stremioAddonsConfig: {
+      issuer: 'https://stremio-addons.net',
+      signature: 'eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..sDeakIt0DgWeZfmybeXOtg.4CyianytJ8NJmM7wv_juUymvNauoIMuz72EhdOouvhkXKEJNJ_UYV6f9WO7LHkN6USr1lGBcpvcs06asWY_26pmgQRT7AAeckgy2bTxJHqSfvq3sRkGiVcD0tYdejeTf.HkVET5t7lZd4yv_2mUiTow'
     }
   };
 }
@@ -386,11 +390,15 @@ async function resolveOwnItemStreams(config: UserConfig, id: string): Promise<St
   if (ref.k !== 'series') {
     if (ref.u) {
       const display = formatStreamDisplay(ref.t, ref.cat || '', '', undefined, undefined, config.addonName, config.arabicCatalogs);
+      const behaviorHints = ref.k === 'channel'
+        ? { notWebReady: true, bingeGroup: 'iptv-live' }
+        : { bingeGroup: 'iptv-movie' };
       return [
         {
           name: display.name,
           title: display.title,
-          url: ref.u
+          url: ref.u,
+          behaviorHints
         }
       ];
     }
@@ -406,7 +414,7 @@ async function resolveOwnItemStreams(config: UserConfig, id: string): Promise<St
       () => client.getEpisodeStreams(ref.sid!, season, episode)
     );
     return eps.map((e) => {
-      const display = formatStreamDisplay(e.title || ref.t, ref.cat || '', e.quality, season, episode, config.addonName, config.arabicCatalogs);
+      const display = formatStreamDisplay(ref.t, ref.cat || '', e.quality, season, episode, config.addonName, config.arabicCatalogs, e.title);
       const bingeId = `iptv|${ref.sid || 'series'}|${e.quality || 'HD'}`;
       return {
         name: display.name,
@@ -428,20 +436,29 @@ async function resolveGlobalStreams(
   id: string,
   type: string
 ): Promise<StremioStream[]> {
-  // id forms: tt1234567 | tt1234567:1:2 | tmdb:12345 | tmdb:12345:1:2
+  // id forms: tt123 | imdb:tt123:1:2 | tmdb:123:1:2 | kitsu:12:1 | mal:21:1 | anilist:21:1 | anidb:69:1 | tvdb:81797:1:1
+  const normId = id.startsWith('imdb:') ? id.slice(5) : id;
   let season: number | undefined;
   let episode: number | undefined;
-  let baseId = id;
+  let baseId = normId;
+  let extPrefix = '';
+  let extVal = '';
 
-  if (id.startsWith('tmdb:')) {
-    const parts = id.split(':'); // ['tmdb','12345', s?, e?]
-    baseId = `tmdb:${parts[1]}`;
+  const prefixed = normId.match(/^(tmdb|kitsu|mal|anilist|anidb|tvdb):(.*)$/i);
+  if (prefixed) {
+    extPrefix = prefixed[1].toLowerCase();
+    const parts = normId.split(':');
+    extVal = parts[1] || '';
+    baseId = `${extPrefix}:${extVal}`;
     if (parts.length >= 4) {
       season = parseInt(parts[2], 10);
       episode = parseInt(parts[3], 10);
+    } else if (parts.length === 3 && ['kitsu', 'mal', 'anilist', 'anidb'].includes(extPrefix)) {
+      season = 1;
+      episode = parseInt(parts[2], 10);
     }
   } else {
-    const parts = id.split(':'); // ['tt123', s?, e?]
+    const parts = normId.split(':'); // ['tt123', s?, e?]
     baseId = parts[0];
     if (parts.length >= 3) {
       season = parseInt(parts[1], 10);
@@ -449,7 +466,7 @@ async function resolveGlobalStreams(
     }
   }
 
-  const isSeries = type === 'series' || season !== undefined;
+  let isSeries = type === 'series' || type === 'anime' || season !== undefined;
   const tmdb = new TMDBClient(config.tmdbApiKey);
   const kind: MediaKind = isSeries ? 'series' : 'movie';
 
@@ -463,7 +480,37 @@ async function resolveGlobalStreams(
   let year: number | undefined;
   let resolvedTmdbId: string | undefined;
 
-  if (baseId.startsWith('tt')) {
+  if (['kitsu', 'mal', 'anilist', 'anidb'].includes(extPrefix) && extVal) {
+    const armSource = extPrefix === 'mal' ? 'myanimelist' : (extPrefix as 'kitsu' | 'anilist' | 'anidb');
+    const mapped = await tmdb.resolveAnimeExternalId(armSource, extVal);
+    if (mapped?.mediaType === 'movie' && episode === undefined) {
+      isSeries = false;
+    }
+    if (mapped?.tmdbId) {
+      resolvedTmdbId = mapped.tmdbId;
+      const tmdbType = isSeries ? 'series' : 'movie';
+      const full = await tmdb.getByTmdbIdForStream(resolvedTmdbId, tmdbType);
+      if (full) {
+        titles = tmdb.collectTitles(full, tmdbType);
+        const rd = full.release_date || full.first_air_date;
+        if (rd) year = parseInt(rd.substring(0, 4), 10);
+      }
+    } else if (mapped?.imdbId) {
+      baseId = mapped.imdbId;
+    }
+  } else if (extPrefix === 'tvdb' && extVal) {
+    const found = await tmdb.getByTvdbId(extVal);
+    if (found) {
+      const src = found.details;
+      if (src?.id) resolvedTmdbId = String(src.id);
+      const full = await tmdb.getByTmdbIdForStream(src.id, found.type);
+      titles = tmdb.collectTitles(full || src, found.type);
+      const rd = src.release_date || src.first_air_date;
+      if (rd) year = parseInt(rd.substring(0, 4), 10);
+    }
+  }
+
+  if (!titles.length && baseId.startsWith('tt')) {
     const found = await tmdb.getByImdbId(baseId);
     if (found) {
       const src = found.details;
@@ -473,7 +520,7 @@ async function resolveGlobalStreams(
       const rd = src.release_date || src.first_air_date;
       if (rd) year = parseInt(rd.substring(0, 4), 10);
     }
-  } else if (baseId.startsWith('tmdb:')) {
+  } else if (!titles.length && baseId.startsWith('tmdb:')) {
     const tmdbType = isSeries ? 'series' : 'movie';
     resolvedTmdbId = baseId.replace('tmdb:', '').trim();
     const full = await tmdb.getByTmdbIdForStream(resolvedTmdbId, tmdbType);
@@ -506,6 +553,11 @@ async function resolveGlobalStreams(
     candidatePool = findFuzzyCandidates(available, targetNorms, 400);
   }
 
+  // Reject items whose provider-supplied tmdb_id explicitly belongs to a different title (e.g. spin-off/docu)
+  if (resolvedTmdbId && candidatePool.length) {
+    candidatePool = candidatePool.filter((item) => !item.tmdbId || String(item.tmdbId).trim() === resolvedTmdbId);
+  }
+
   let titleMatches = (titles.length && candidatePool.length)
     ? rankMatches(titles[0], candidatePool, {
         targetYear: year,
@@ -519,7 +571,10 @@ async function resolveGlobalStreams(
 
   // If candidatePool produced 0 scored matches and no TMDB direct hit, try bounded fuzzy fallback
   if (!titleMatches.length && !tmdbDirectItems.length && targetNorms.length) {
-    const fuzzyPool = findFuzzyCandidates(available, targetNorms, 400);
+    let fuzzyPool = findFuzzyCandidates(available, targetNorms, 400);
+    if (resolvedTmdbId && fuzzyPool.length) {
+      fuzzyPool = fuzzyPool.filter((item) => !item.tmdbId || String(item.tmdbId).trim() === resolvedTmdbId);
+    }
     if (fuzzyPool.length) {
       titleMatches = rankMatches(titles[0], fuzzyPool, {
         targetYear: year,
@@ -553,7 +608,7 @@ async function resolveGlobalStreams(
       return b.score - a.score;
     })
     .map(({ item, score }) => ({ item, score }))
-    .slice(0, 25);
+    .slice(0, 35);
 
   // 4. Optional Arabic mode + user language filter (before episode API calls!)
   if (config.arabicMode && config.arabicMode !== 'all_ar_top') {
@@ -595,26 +650,36 @@ async function resolveGlobalStreams(
       return itemsToStreams(matches, config.addonName, config.arabicCatalogs);
     }
 
-  // Xtream series: query top matching series in parallel, resolve the requested episode
+  // Xtream series: query top matching series in parallel with a soft 4.5s budget
   if (config.type === 'xtream' && season !== undefined && episode !== undefined) {
     const client = new XtreamClient(config.host!, config.username!, config.password!);
-    const topMatches = matches.slice(0, 15);
-    const episodeResults: StremioStream[][] = [];
+    const topMatches = matches.slice(0, 18);
+    const collected: Array<{ stream: StremioStream; priority: number }> = [];
 
-    // Parallel episode stream resolution across all top matching releases
-    const resolved = await Promise.allSettled(
-      topMatches.map(async (m) => {
-        if (m.item.streamId === undefined) return [];
-        try {
-          const eps = await cached(
-            `xt:ep:${configFingerprint(config)}:${m.item.streamId}:${season}:${episode}`,
-            TTL.STREAMS,
-            () => client.getEpisodeStreams(m.item.streamId!, season!, episode!)
+    const tasks = topMatches.map(async (m) => {
+      if (m.item.streamId === undefined) return;
+      try {
+        const eps = await cached(
+          `xt:ep:${configFingerprint(config)}:${m.item.streamId}:${season}:${episode}`,
+          TTL.STREAMS,
+          () => client.getEpisodeStreams(m.item.streamId!, season!, episode!)
+        );
+        for (const e of eps) {
+          const display = formatStreamDisplay(
+            m.item.title,
+            m.item.category,
+            e.quality,
+            season,
+            episode,
+            config.addonName,
+            config.arabicCatalogs,
+            e.title
           );
-          return eps.map((e) => {
-            const display = formatStreamDisplay(m.item.title, m.item.category, e.quality, season, episode, config.addonName, config.arabicCatalogs);
-            const bingeId = `iptv|${m.item.streamId || m.item.title}|${e.quality || 'HD'}`;
-            return {
+          const bingeId = `iptv|${m.item.streamId || m.item.title}|${e.quality || 'HD'}`;
+          const priority = getPriorityScore(m.item.title, m.item.category, e.quality);
+          collected.push({
+            priority,
+            stream: {
               name: display.name,
               title: display.title,
               url: e.url,
@@ -622,39 +687,35 @@ async function resolveGlobalStreams(
               behaviorHints: {
                 bingeGroup: bingeId
               }
-            };
+            }
           });
-        } catch (err: any) {
-          console.warn(`[Stream] Failed to get episode for series ${m.item.streamId}:`, err?.message || err);
-          return [];
         }
-      })
-    );
-
-    for (const r of resolved) {
-      if (r.status === 'fulfilled' && r.value.length) {
-        episodeResults.push(r.value);
+      } catch (err: any) {
+        console.warn(`[Stream] Failed to get episode for series ${m.item.streamId}:`, err?.message || err);
       }
-    }
-
-    const out: StremioStream[] = [];
-    const seenUrls = new Set<string>();
-    for (const streams of episodeResults) {
-      for (const s of streams) {
-        if (!seenUrls.has(s.url)) {
-          seenUrls.add(s.url);
-          out.push(s);
-        }
-      }
-    }
-
-    out.sort((a, b) => {
-      const pA = getPriorityScore(a.title, a.name, a.quality);
-      const pB = getPriorityScore(b.title, b.name, b.quality);
-      return pB - pA;
     });
 
-    return out.slice(0, 25);
+    const allDone = Promise.allSettled(tasks).then(() => 'done' as const);
+    let timerId: NodeJS.Timeout | undefined;
+    const deadline = new Promise<'timeout'>((resolve) => {
+      timerId = setTimeout(() => resolve('timeout'), 4500);
+    });
+    const outcome = await Promise.race([allDone, deadline]);
+    if (timerId) clearTimeout(timerId);
+    if (outcome === 'timeout' && collected.length < 3) {
+      await allDone;
+    }
+
+    const bestByUrl = new Map<string, { stream: StremioStream; priority: number }>();
+    for (const entry of collected) {
+      const existing = bestByUrl.get(entry.stream.url);
+      if (!existing || entry.priority > existing.priority) {
+        bestByUrl.set(entry.stream.url, entry);
+      }
+    }
+
+    const sorted = Array.from(bestByUrl.values()).sort((a, b) => b.priority - a.priority);
+    return sorted.slice(0, 30).map((x) => x.stream);
   }
 
     // Some clients request the series meta id itself before selecting a video.

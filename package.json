@@ -1,6 +1,6 @@
 {
   "name": "ip-stream-addon",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Serverless Stremio & Nuvio IPTV Addon with TMDB Resolution & Framer Configurator",
   "main": "api/index.js",
   "scripts": {

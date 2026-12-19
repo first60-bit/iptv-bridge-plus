@@ -1,4 +1,4 @@
-# IPTV Bridge+ (v1.6.0)
+# IPTV Bridge+ (v1.6.1)
 
 <p align="center">
   <img src="public/logo.svg" width="160" alt="IPTV Bridge logo" />
@@ -20,7 +20,14 @@
 
 **IPTV Bridge+** هو إضافة **Stremio** و **Nuvio** مفتوحة المصدر تربط اشتراكك الخاص (**Xtream Codes** أو قائمة **M3U / M3U8**) وتُحوّله إلى قوائم منظمة ومحرك بحث شامل مع مطابقة تلقائية عبر **TMDB** وترتيب متقدم للغات والجودات والمنصات.
 
-### أبرز التعديلات والإضافات (حتى الإصدار `v1.6.0`)
+### أبرز التعديلات والإضافات (حتى الإصدار `v1.6.1`)
+
+#### ما الجديد في `v1.6.1`:
+   - فك ترميز الحروف العلوية (`Superscript`) لاكتشاف شارات `Dolby Vision` و `HDR` و `Dolby Audio` بدقة دون طباعة `SDR` افتراضياً.
+   - حماية حدود الكلمات في `cleanTitle()` لمنع اقتطاع حروف من عناوين مثل `Wednesday` و `The Last of Us`.
+   - حارس تعارض `tmdb_id` لمنع تسرّب الأفلام الوثائقية والمقاطع المشابهة، وتصحيح تصنيف المجلدات الأجنبية المكتوبة بالعربية (مثل «أفلام ألمانية»).
+   - إعادة ترتيب نتائج المسلسلات النهائية وإظهار اسم الحلقة الحقيقي، مع مهلة استجابة مرنة (`4.5s`) وتخزين متزامن لبيانات المسلسلات.
+   - دعم معرّفات الأنمي و `TVDB` (`kitsu:` و `mal:` و `anilist:` و `anidb:` و `tvdb:` و `imdb:`) وخصائص `behaviorHints` (`notWebReady` للبث المباشر و `bingeGroup` للأفلام).
 
 1. **هرمية ترتيب اللغات والجودات (الأولوية العربية أولاً):**
    - ترتيب تلقائي لنتائج البث يضع المحتوى العربي في المقدمة دائماً:
@@ -68,7 +75,14 @@ docker compose up -d --build
 
 **IPTV Bridge+** is an open-source **Stremio** and **Nuvio** addon that connects your personal **Xtream Codes** account or **M3U / M3U8** playlist and transforms it into organized catalogs, global search, and automatic **TMDB** metadata matching with advanced language, quality, and platform ranking.
 
-### Key Enhancements & Modifications (up to `v1.6.0`)
+### Key Enhancements & Modifications (up to `v1.6.1`)
+
+#### What's New in `v1.6.1`:
+   - Full superscript Unicode decoding for accurate `Dolby Vision`, `HDR`, and `Dolby Audio` badge detection without forced `SDR` fallbacks.
+   - Word-boundary-safe `cleanTitle()` patterns preventing title corruption on titles like `Wednesday` and `The Last of Us`.
+   - `tmdb_id` mismatch guard blocking documentary/spin-off false positives, plus accurate classification for Arabic-named foreign folders.
+   - Final series episode re-ranking by language/quality, episode title display, deduplicated series-info caching, and a soft `4.5s` response budget.
+   - Support for `kitsu:`, `mal:`, `anilist:`, `anidb:`, `tvdb:`, and `imdb:` IDs, plus `behaviorHints` (`notWebReady` for live TV and `bingeGroup` for movies).
 
 1. **Arabic-First Language & Quality Ranking Hierarchy:**
    - Deterministic stream ranking prioritizing Arabic audio/dubbed (`100,000`) → Arabic subtitles (`98,000`) → English (`90,000`) → French (`80,000`) → German (`70,000`) → Spanish (`60,000`) → Italian (`50,000`) → Other European (`40,000`) → Other (`30,000`).

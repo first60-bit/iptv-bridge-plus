@@ -56,7 +56,7 @@ app.get('/docs', (req, res) => {
 
 app.get('/health', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, uptime: Math.round(process.uptime()), cache: cacheStats(), version: '1.6.0' });
+  res.json({ ok: true, uptime: Math.round(process.uptime()), cache: cacheStats(), version: '1.6.1' });
 });
 
 // Stremio/Nuvio append `/configure` to the addon's base URL. For a configured

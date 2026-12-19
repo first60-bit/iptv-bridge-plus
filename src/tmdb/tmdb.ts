@@ -133,6 +133,48 @@ export class TMDBClient {
     });
   }
 
+  public async getByTvdbId(tvdbId: string): Promise<{ type: 'movie' | 'series'; details: any } | null> {
+    return cached(`tmdb:find:tvdb:${tvdbId}`, TTL.TMDB, async () => {
+      try {
+        const url = `${this.baseUrl}/find/${encodeURIComponent(tvdbId)}?api_key=${this.apiKey}&external_source=tvdb_id`;
+        const res = await httpClient.get(url, { timeout: 8000 });
+        const data = res.data;
+        if (data.tv_results && data.tv_results.length > 0) {
+          return { type: 'series' as const, details: data.tv_results[0] };
+        }
+        if (data.movie_results && data.movie_results.length > 0) {
+          return { type: 'movie' as const, details: data.movie_results[0] };
+        }
+        return null;
+      } catch (err) {
+        console.error(`TMDB lookup by TVDB ID ${tvdbId} failed:`, err);
+        return null;
+      }
+    });
+  }
+
+  public async resolveAnimeExternalId(
+    source: 'kitsu' | 'myanimelist' | 'anilist' | 'anidb',
+    id: string
+  ): Promise<{ tmdbId?: string; imdbId?: string; mediaType?: 'movie' | 'series' } | null> {
+    return cached(`anime:arm:${source}:${id}`, TTL.TMDB, async () => {
+      try {
+        const url = `https://arm.haglund.dev/api/v2/ids?source=${source}&id=${encodeURIComponent(id)}`;
+        const res = await httpClient.get(url, { timeout: 5000 });
+        const d = res.data;
+        if (!d || typeof d !== 'object') return null;
+        return {
+          tmdbId: d.themoviedb ? String(d.themoviedb) : undefined,
+          imdbId: d.imdb ? String(d.imdb) : undefined,
+          mediaType: String(d.media || '').toUpperCase() === 'MOVIE' ? 'movie' : 'series'
+        };
+      } catch (err) {
+        console.warn(`Anime ID lookup (${source}:${id}) failed:`, (err as any)?.message || err);
+        return null;
+      }
+    });
+  }
+
   public async getByTmdbId(tmdbId: number | string, type: 'movie' | 'series'): Promise<any | null> {
     const cleanId = String(tmdbId).replace(/^tmdb:/, '');
     const langParam = this.lang === 'ar' ? '&language=ar-SA' : '';

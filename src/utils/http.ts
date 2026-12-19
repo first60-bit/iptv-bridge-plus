@@ -232,6 +232,7 @@ function markHostProxied(hostname: string): void {
 interface FallbackAxiosConfig extends InternalAxiosRequestConfig {
   _usingFallbackProxy?: boolean;
   _fallbackRetried?: boolean;
+  _skipFallbackProxy?: boolean;
 }
 
 function applyFallbackProxy(config: FallbackAxiosConfig, parsedUrl: URL): void {
@@ -294,7 +295,7 @@ httpClient.interceptors.request.use((rawConfig) => {
     return config;
   }
 
-  if (config._usingFallbackProxy || isHostCachedForProxy(parsedUrl.hostname)) {
+  if (!config._skipFallbackProxy && (config._usingFallbackProxy || isHostCachedForProxy(parsedUrl.hostname))) {
     applyFallbackProxy(config, parsedUrl);
   }
   return config;
@@ -314,8 +315,40 @@ httpClient.interceptors.response.use(
     }
 
     if (config._usingFallbackProxy) {
-      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND" || error.code === "EAI_AGAIN") {
-        proxiedHosts.delete(parsedUrl.hostname.toLowerCase());
+      const hostKey = parsedUrl.hostname.toLowerCase();
+      const isProxyUnreachable =
+        error.code === "ECONNREFUSED" || error.code === "ENOTFOUND" || error.code === "EAI_AGAIN";
+
+      if (!config._fallbackRetried && !FORCED_PROXY_HOSTS.has(hostKey) && (isProxyUnreachable || shouldRetryViaProxy(error))) {
+        const reason = error.code || `HTTP ${error.response?.status}`;
+        const directConfig: FallbackAxiosConfig = {
+          ...config,
+          _fallbackRetried: true,
+          _usingFallbackProxy: false,
+          _skipFallbackProxy: true,
+          proxy: false,
+          httpAgent,
+          httpsAgent
+        };
+        try {
+          const directResponse = await httpClient.request(directConfig);
+          proxiedHosts.delete(hostKey);
+          persistProxiedHostsAsync();
+          console.log(
+            `[http] Fallback proxy failed (${reason}) for ${parsedUrl.hostname}, but direct succeeded; unpinned host from fallback proxy.`
+          );
+          return directResponse;
+        } catch {
+          if (isProxyUnreachable) {
+            proxiedHosts.delete(hostKey);
+            persistProxiedHostsAsync();
+          }
+          return Promise.reject(error);
+        }
+      }
+
+      if (isProxyUnreachable) {
+        proxiedHosts.delete(hostKey);
         persistProxiedHostsAsync();
       }
       return Promise.reject(error);
@@ -342,9 +375,6 @@ httpClient.interceptors.response.use(
       markHostProxied(parsedUrl.hostname);
       return retryResponse;
     } catch (retryError: any) {
-      if (retryError?.response) {
-        markHostProxied(parsedUrl.hostname);
-      }
       return Promise.reject(retryError);
     }
   }

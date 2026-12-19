@@ -235,22 +235,17 @@ export class XtreamClient {
   public async getSeriesInfo(seriesId: string | number): Promise<any> {
     const rawId = String(seriesId).replace(/^xt_series_/, '');
     const cacheKey = `xt:sinfo:${this.providerFp}:${rawId}`;
-    const hit = getCached<any>(cacheKey);
-    if (hit) return hit;
-
-    const url = `${this.baseApiUrl}&action=get_series_info&series_id=${encodeURIComponent(rawId)}`;
-    const response = await httpClient.get(url, {
-      timeout: 20000,
-      headers: {
-        'User-Agent': 'IPTVSmartersPro/3.0.0 (Linux; Android 12)',
-        'Accept': '*/*'
-      }
+    return cached(cacheKey, TTL.SERIES_INFO, async () => {
+      const url = `${this.baseApiUrl}&action=get_series_info&series_id=${encodeURIComponent(rawId)}`;
+      const response = await httpClient.get(url, {
+        timeout: 7000,
+        headers: {
+          'User-Agent': 'IPTVSmartersPro/3.0.0 (Linux; Android 12)',
+          'Accept': '*/*'
+        }
+      });
+      return response.data?.series_id || response.data?.episodes ? response.data : {};
     });
-    const data = response.data?.series_id || response.data?.episodes ? response.data : {};
-    if (data && (data.episodes || data.series_id)) {
-      setCached(cacheKey, data, TTL.SERIES_INFO);
-    }
-    return data;
   }
 
   public async getEpisodeStreams(

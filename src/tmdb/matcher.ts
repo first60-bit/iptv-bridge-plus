@@ -48,14 +48,24 @@ export interface LanguageInfo {
 
 export function normalizeFancyUnicode(str: string): string {
   if (!str) return '';
-  const s = str.normalize('NFKD');
-  const smallCapsMap: Record<string, string> = {
+  const fancyMap: Record<string, string> = {
     'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ɢ': 'g', 'ʜ': 'h',
     'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm', 'ɴ': 'n', 'ᴏ': 'o', 'ᴘ': 'p',
-    'ǫ': 'q', 'ʀ': 'r', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'x': 'x',
-    'ʏ': 'y', 'ᴢ': 'z'
+    'ǫ': 'q', 'ʀ': 'r', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z',
+    'ᴬ': 'A', 'ᴮ': 'B', 'ᴰ': 'D', 'ᴱ': 'E', 'ᴳ': 'G', 'ᴴ': 'H', 'ᴵ': 'I', 'ᴶ': 'J',
+    'ᴷ': 'K', 'ᴸ': 'L', 'ᴹ': 'M', 'ᴺ': 'N', 'ᴼ': 'O', 'ᴾ': 'P', 'ᴿ': 'R', 'ᵀ': 'T',
+    'ᵁ': 'U', 'ⱽ': 'V', 'ᵂ': 'W',
+    'ᵃ': 'a', 'ᵇ': 'b', 'ᶜ': 'c', 'ᵈ': 'd', 'ᵉ': 'e', 'ᶠ': 'f', 'ᵍ': 'g', 'ʰ': 'h',
+    'ᶦ': 'i', 'ⁱ': 'i', 'ʲ': 'j', 'ᵏ': 'k', 'ˡ': 'l', 'ᵐ': 'm', 'ⁿ': 'n', 'ᵒ': 'o',
+    'ᵖ': 'p', 'ʳ': 'r', 'ˢ': 's', 'ᵗ': 't', 'ᵘ': 'u', 'ᵛ': 'v', 'ʷ': 'w', 'ˣ': 'x',
+    'ʸ': 'y', 'ᶻ': 'z',
+    '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9'
   };
-  return s.replace(/[ᴀ-ᴢ\u026A]/g, (ch) => smallCapsMap[ch] || (ch === '\u026A' ? 'i' : ch));
+  let mapped = '';
+  for (const ch of str) {
+    mapped += fancyMap[ch] ?? ch;
+  }
+  return mapped.normalize('NFKD');
 }
 
 export interface StudioInfo {
@@ -254,6 +264,24 @@ export function detectLanguageTier(title: string, category: string = ''): Langua
     return { tier: 'arabic', flag: '🇸🇦', label: '🇸🇦 عربي (مدبلج)', isDub: true };
   }
 
+  if (!isArabicSub) {
+    if (/(?:ألماني|الماني|ألمانية|المانية|ألمانيه|المانيه)/i.test(cat)) {
+      return { tier: 'german', flag: '🇩🇪', label: '🇩🇪 Deutsch' };
+    }
+    if (/(?:فرنسي|فرنسية|فرنسيه)/i.test(cat)) {
+      return { tier: 'french', flag: '🇫🇷', label: '🇫🇷 Français' };
+    }
+    if (/(?:إسباني|اسباني|إسبانية|اسبانية|إسبانيه|اسبانيه)/i.test(cat)) {
+      return { tier: 'spanish', flag: '🇪🇸', label: '🇪🇸 Español' };
+    }
+    if (/(?:إيطالي|ايطالي|إيطالية|ايطالية|إيطاليه|ايطاليه)/i.test(cat)) {
+      return { tier: 'italian', flag: '🇮🇹', label: '🇮🇹 Italiano' };
+    }
+    if (/(?:روسي|روسية|روسيه)/i.test(cat)) {
+      return { tier: 'other_european', flag: '🇷🇺', label: '🇷🇺 Русский (Russian)' };
+    }
+  }
+
   if (isArabicFolder) {
     const isSub = isArabicSub || /(?:أجنبي|اجنبي|أجنبية|اجنبية|foreign)/i.test(cat) || !/[\u0600-\u06ff]/.test(title);
     return {
@@ -371,7 +399,15 @@ export function getPriorityScore(title: string, category: string = '', quality?:
 
   const { tier, isSub } = detectLanguageTier(title, category);
   const qInfo = detectQuality(combined, true);
-  const qualityBonus = qInfo.bonus;
+  let qualityBonus = qInfo.bonus;
+  if (/\b(?:dolby\s*vision|dovi|dv)\b/i.test(normCombined)) {
+    qualityBonus += 40;
+  } else if (/\bhdr(?:10\+?|10p)?\b/i.test(normCombined)) {
+    qualityBonus += 25;
+  }
+  if (/\b(?:dolby\s*atmos|atmos|truehd|dts[:\s._-]*x|dolby\s*audio)\b/i.test(normCombined)) {
+    qualityBonus += 15;
+  }
 
   // Priority ranking tiers:
   // 1. Arabic: Arabic Native & Arabic Dubbed (100,000), Arabic Sub (95,000)
@@ -420,7 +456,8 @@ export function formatStreamDisplay(
   season?: number,
   episode?: number,
   addonTag?: string,
-  arabicLabels?: boolean
+  arabicLabels?: boolean,
+  episodeTitle?: string
 ): { name: string; title: string } {
   const combined = `${rawTitle} ${category} ${qualityInput}`;
   const normCombined = normalizeFancyUnicode(combined).toLowerCase();
@@ -462,6 +499,16 @@ export function formatStreamDisplay(
     if (!new RegExp(`s0?${season}\\s*e0?${episode}`, 'i').test(mediaLine)) {
       mediaLine += ` • 🍂 S${sStr} 🎞️ E${eStr}`;
     }
+    if (episodeTitle && episodeTitle.trim()) {
+      let epClean = episodeTitle.trim()
+        .replace(/^(?:.*?[-–—:]\s*)?(?:S\d{1,2}\s*E\d{1,3}|\d{1,2}x\d{1,3}|Episode\s*\d{1,3})\s*[-–—:]*\s*/i, '')
+        .replace(/^(?:الحلقة|حلقة)\s*\d{1,3}\s*[-–—:]*\s*/i, '')
+        .trim();
+      if (epClean.length >= 2 && !/^\d+$/.test(epClean) && epClean.toLowerCase() !== (cleaned.cleanTitle || '').toLowerCase()) {
+        if (epClean.length > 42) epClean = epClean.slice(0, 40).trimEnd() + '…';
+        mediaLine += ` : ${epClean}`;
+      }
+    }
   }
 
   // 5. Line 2: Video & Audio Specs (Enriched with gold_badges patterns)
@@ -493,7 +540,7 @@ export function formatStreamDisplay(
     specs.push('📺 HDR10');
   } else if (/\bhdr\b(?!\s*10)/i.test(normCombined)) {
     specs.push('📺 HDR');
-  } else {
+  } else if (/\bsdr\b/i.test(normCombined)) {
     specs.push('📺 SDR');
   }
 
@@ -520,6 +567,8 @@ export function formatStreamDisplay(
     specs.push('🎧 DTS-HD MA');
   } else if (/\b(?:ddp\d*|dd\+|e-?ac-?3|dolby[\s._-]*digital[\s._-]*plus)\b/i.test(normCombined)) {
     specs.push('🎧 DD+');
+  } else if (/\b(?:dolby\s*audio|dolby\s*digital|ac[-._]?3)\b/i.test(normCombined)) {
+    specs.push('🎧 Dolby Audio');
   } else if (/\bdts\d*\b/i.test(normCombined)) {
     specs.push('🎧 DTS');
   } else if (/\baac\b/i.test(normCombined)) {
@@ -860,7 +909,10 @@ export function itemsToStreams(matches: Array<{ item: IPTVItem; score: number }>
         name: display.name,
         title: display.title,
         url: item.url || '',
-        quality: quality || undefined
+        quality: quality || undefined,
+        behaviorHints: {
+          bingeGroup: `iptv-movie|${item.category || 'vod'}`
+        }
       };
     });
 

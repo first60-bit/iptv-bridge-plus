@@ -27,7 +27,7 @@
 })();
 
 
-/* ---------- IPTV Bridge v1.6.0 Bilingual UI Engine (EN / AR) ---------- */
+/* ---------- IPTV Bridge v1.6.1 Bilingual UI Engine (EN / AR) ---------- */
 (function () {
   const STORAGE_KEY = 'iptv_bridge_lang';
   const DICT = {
